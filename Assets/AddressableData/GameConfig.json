@@ -1,0 +1,23 @@
+{
+  "Easy": {
+    "GameButtons": 4,
+    "PointsEachStep": 1,
+    "GameTime": 50.0,
+    "RepeatMode": true,
+    "GameSpeed": 1
+  },
+  "Medium": {
+    "GameButtons": 5,
+    "PointsEachStep": 2,
+    "GameTime": 45.0,
+    "RepeatMode": true,
+    "GameSpeed": 1.25
+  },
+  "Hard": {
+    "GameButtons": 6,
+    "PointsEachStep": 3,
+    "GameTime": 30.0,
+    "RepeatMode": false,
+    "GameSpeed": 1.5
+  }
+}
