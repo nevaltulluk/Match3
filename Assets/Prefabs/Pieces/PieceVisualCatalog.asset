@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3d8b067b109a4c14bafc74c833196d5b, type: 3}
+  m_Name: PieceVisualCatalog
+  m_EditorClassIdentifier: 
+  _normal:
+  - Color: 1
+    Sprite: {fileID: 21300000, guid: 67af65161383af74d8435e8c388e0b16, type: 3}
+    PopFx: {fileID: 4348668269123948552, guid: 8440a44db9e245789045a471992313a9, type: 3}
+  - Color: 2
+    Sprite: {fileID: 21300000, guid: fab9c83060e42a14d85c621a4a9788d5, type: 3}
+    PopFx: {fileID: 1967788308466008930, guid: fdf15c3eab7741eea4dd804f15d3c77a, type: 3}
+  - Color: 3
+    Sprite: {fileID: 21300000, guid: 961f19c65950d1d4abe73b7b90c0b966, type: 3}
+    PopFx: {fileID: 7113445455253236923, guid: 35ac3d098e514dabb0a83e0ed918c0b9, type: 3}
+  - Color: 4
+    Sprite: {fileID: 21300000, guid: c35f0b494ccc0df44b77fb921248c5f2, type: 3}
+    PopFx: {fileID: 5058445000214087789, guid: 0e3d305a997747349b7ac54eb9c967f4, type: 3}
+  _tnt: {fileID: 21300000, guid: 6986e1523147f8349a195fda3eff6a83, type: 3}
+  _tntPopFx: {fileID: 6623336022779351222, guid: 0a9239a22cd4e3e4a94bf2e0681543a0, type: 3}

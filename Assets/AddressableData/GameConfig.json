@@ -19,5 +19,23 @@
     "GameTime": 30.0,
     "RepeatMode": false,
     "GameSpeed": 1.5
+  },
+  "Match3": {
+    "GridWidth": 8,
+    "GridHeight": 8,
+    "ColorCount": 4,
+    "MinMatch": 3,
+    "RoundSeconds": 60.0,
+    "PointsPerPiece": 10,
+    "CascadeBonus": 0.5,
+    "SpecialMatchLength": 4,
+    "SwapSeconds": 0.14,
+    "SwapLeadSeconds": 0.04,
+    "FallSecondsPerCell": 0.13,
+    "MaxFallSeconds": 0.3,
+    "ClearToFallSeconds": 0.07,
+    "ClearStaggerSeconds": 0.008,
+    "CascadeSeconds": 0.0,
+    "MaxPlaybackSpeed": 3.0
   }
 }

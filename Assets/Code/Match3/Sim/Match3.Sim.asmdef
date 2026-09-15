@@ -1,0 +1,16 @@
+{
+    "name": "Match3.Sim",
+    "rootNamespace": "Match3.Sim",
+    "references": [
+        "Match3.Core"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": true
+}
