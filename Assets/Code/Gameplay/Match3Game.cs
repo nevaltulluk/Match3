@@ -27,10 +27,10 @@ namespace Code.Gameplay
 
         [SerializeField] private BoardView _view;
 
-        [Tooltip("How many cascades may be in flight at once. At 2 the player can start a move on " +
-                 "settled pieces while an earlier cascade is still falling. Set to 1 for the " +
-                 "classic single-chain game, where one cascade refuses every cell until it ends.")]
-        [SerializeField] private int _maxActiveChains = 2;
+        [Tooltip("How many cascades may be in flight at once. Ships at 1: one cascade refuses every " +
+                 "cell until it ends. Raising it needs MatchSim.Reconcile wired in first - see " +
+                 "Docs/ADR/0005-per-cell-input-gate.md.")]
+        [SerializeField] private int _maxActiveChains = 1;
 
         [Tooltip("Overrides the level's seed for every level. 0 leaves it to the level. Debug knob.")]
         [SerializeField] private int _seed;
