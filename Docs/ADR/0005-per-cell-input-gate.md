@@ -35,10 +35,20 @@ adjacency and a cap on how many cascades may be in flight at once.
 The gate is self-maintaining. A cell becomes playable the moment its piece settles, with no
 in-flight set to add to or shrink.
 
-`MaxActiveChains` is the only switch between single-chain and concurrent play. It ships at 1,
-which reproduces the classic state machine exactly: one cascade in flight means every cell is
-refused. Raising it is all concurrent input needs, and the soak test
-`RaisingTheChainCapKeepsTheBoardAndTheViewInAgreement` covers that path.
+`MaxActiveChains` is the switch between single-chain and concurrent play. At 1 it reproduces the
+classic state machine exactly - one cascade in flight means every cell is refused, because the
+`activeChains < MaxActiveChains` clause short-circuits before the per-cell checks are reached. The
+game ships at 2, so a settled pair can be swapped while an earlier cascade is still falling. The
+soak test `RaisingTheChainCapKeepsTheBoardAndTheViewInAgreement` covers the overlap path.
+
+Raising the cap was not free on the controller side. `Match3Game` had a `State.Reverting` that the
+rejection shake owned, and leaving it always went to `Idle` - so a non-matching swap made during a
+cascade dropped the controller out of `Draining` and `OnDrained` never ran, losing the settle
+payout, `BoardSettled`, and the deadlock check. The shake is presentation with no board state
+behind it, and input is accepted throughout it, so the state was removed rather than repaired:
+`Reject` now fires the tween and leaves the board's phase alone. The general rule this came from
+is that the controller's state should describe what the *board* is doing, never what one gesture's
+animation is doing.
 
 Because the gate is per cell, input buffering only has to hold a gesture for the cells it
 refused, not for the whole board.

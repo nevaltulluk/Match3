@@ -13,8 +13,9 @@ namespace Match3.Sim
             _tracker = tracker;
         }
 
-        // Ships at 1, so one cascade in flight refuses every cell - the classic single-chain state
-        // machine. Raising it is all concurrent input needs.
+        // At 1, one cascade in flight refuses every cell - the classic single-chain state machine.
+        // At 2 or more this clause stops vetoing and the per-cell checks below become the answer,
+        // which is what lets a settled pair be swapped while something else is still falling.
         public int MaxActiveChains { get; set; } = 1;
 
         public bool IsCellStable(Board board, GridPos cell)

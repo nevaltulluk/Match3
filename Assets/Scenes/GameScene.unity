@@ -1861,7 +1861,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Code.Gameplay.Match3Game
   _view: {fileID: 1812887721}
-  _maxActiveChains: 1
+  _maxActiveChains: 2
   _seed: 0
   _introSeconds: 1.4
 --- !u!114 &1812887721

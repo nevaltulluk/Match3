@@ -34,8 +34,8 @@ namespace Match3.Sim
 
         public int ChainCount => _chains.Count;
 
-        // The whole concurrency switch. At 1 the Draining state accepts no input, which is
-        // exactly the classic Idle gate.
+        // The whole concurrency switch. At 1 a draining board accepts no input, which is exactly
+        // the classic Idle gate; above 1 the gate falls through to its per-cell checks.
         public int MaxActiveChains
         {
             get => Gate.MaxActiveChains;

@@ -20,7 +20,6 @@ namespace Code.Gameplay
             Intro = 0,
             Idle = 1,
             Swapping = 2,
-            Reverting = 3,
             Draining = 4,
             Shuffling = 5,
             GameOver = 6
@@ -28,17 +27,16 @@ namespace Code.Gameplay
 
         [SerializeField] private BoardView _view;
 
-        [Tooltip("How many cascades may be in flight at once. Ships at 1, which makes InputGate refuse " +
-                 "every cell while one is draining - the classic single-chain game.")]
-        [SerializeField] private int _maxActiveChains = 1;
+        [Tooltip("How many cascades may be in flight at once. At 2 the player can start a move on " +
+                 "settled pieces while an earlier cascade is still falling. Set to 1 for the " +
+                 "classic single-chain game, where one cascade refuses every cell until it ends.")]
+        [SerializeField] private int _maxActiveChains = 2;
 
         [Tooltip("Overrides the level's seed for every level. 0 leaves it to the level. Debug knob.")]
         [SerializeField] private int _seed;
 
         [Tooltip("Minimum intro time. Input also waits until the entrance drop has finished.")]
         [SerializeField] private float _introSeconds = 1.4f;
-
-        private readonly List<PieceView> _reverting = new List<PieceView>();
 
         private EventBus _bus;
         private Board _board;
@@ -78,10 +76,7 @@ namespace Code.Gameplay
         // The gate plus the one thing the gate cannot see. Between OnSwapRequested accepting a move
         // and TickState calling BeginChain there is no chain yet, so the gate's activeChains check
         // would pass and a second swap elsewhere on the board would overwrite _pendingSteps.
-        //
-        // At the shipped cap of 1 this answers as the old State.Idle check did everywhere except
-        // Reverting, which holds no chain: the player can now act during the rejection shake instead
-        // of waiting it out.
+        // Swapping is the only phase the gate cannot answer for; every other refusal is the gate's.
         public bool CanSwapNow(GridPos from, GridPos to) =>
             AcceptsInput && _state != State.Swapping && _sim.CanSwap(_board, from, to);
 
@@ -336,14 +331,6 @@ namespace Code.Gameplay
 
                     break;
 
-                case State.Reverting:
-                    if (!AnyReverting())
-                    {
-                        Enter(State.Idle);
-                    }
-
-                    break;
-
                 case State.Draining:
                 case State.Shuffling:
                     if (_sim.IsIdle)
@@ -358,9 +345,9 @@ namespace Code.Gameplay
         private void OnSwapRequested(SwapRequested request)
         {
             // Not "no", but "not yet": a cell still settling, or a cascade already holding the chain
-            // cap. Shaking here would be feedback for a move the player never got to make, and it
-            // would enter Reverting from Draining and strand the cascade. Dropped silently instead -
-            // BoardInput holds the gesture and retries it the moment the cells settle.
+            // cap. Shaking here would be feedback for a move the player never got to make, so it is
+            // dropped silently - BoardInput holds the gesture and retries it the moment the cells
+            // settle.
             if (!CanSwapNow(request.From, request.To))
             {
                 return;
@@ -375,8 +362,8 @@ namespace Code.Gameplay
                 resolveDeadlock: false);
 
             // The one genuine rejection: two settled pieces the player was allowed to move, whose
-            // swap makes no match. Only reachable with no chain in flight, so entering Reverting
-            // from here can never interrupt a cascade.
+            // swap makes no match. Shakes them and leaves the board's phase alone, so this is safe
+            // to reach during a cascade.
             if (!outcome.Valid)
             {
                 Reject(request);
@@ -441,16 +428,18 @@ namespace Code.Gameplay
             Enter(State.Draining);
         }
 
+        // The shake is presentation and nothing else: no board state changes, and input is accepted
+        // throughout it. It used to own a controller state, which was harmless while one cascade
+        // could be in flight at a time and wrong the moment two could - leaving Reverting always
+        // went to Idle, so a rejected swap made during a drain stranded that drain and OnDrained
+        // never ran. Firing the tween and leaving _state alone keeps the board's phase the board's.
         private void Reject(SwapRequested request)
         {
             _bus.Fire(new SwapRejected(request.From, request.To));
 
-            _reverting.Clear();
-
             if (TryLean(request.From, request.To))
             {
                 TryLean(request.To, request.From);
-                Enter(State.Reverting);
             }
         }
 
@@ -462,22 +451,7 @@ namespace Code.Gameplay
             }
 
             _view.Animator.RejectShake(view, _view.WorldOf(to), 1f);
-            _reverting.Add(view);
             return true;
-        }
-
-        private bool AnyReverting()
-        {
-            for (int i = 0; i < _reverting.Count; i++)
-            {
-                if (_view.Animator.IsAnimating(_reverting[i].PieceId))
-                {
-                    return true;
-                }
-            }
-
-            _reverting.Clear();
-            return false;
         }
 
         private void OnDrained()
@@ -542,14 +516,6 @@ namespace Code.Gameplay
 
         private void Enter(State state)
         {
-            // Reverting can now be left before the shake finishes, because input is accepted during
-            // it. The tween itself is killed by whatever moves the piece next; this just drops the
-            // references so nothing holds a view that is about to go back in the pool.
-            if (_state == State.Reverting && state != State.Reverting)
-            {
-                _reverting.Clear();
-            }
-
             _state = state;
             _stateElapsed = 0f;
         }
