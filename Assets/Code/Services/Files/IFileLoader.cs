@@ -3,7 +3,7 @@ using Match3.Core;
 using Match3.Sim;
 using UnityEngine;
 
-namespace Code.FileServices
+namespace Code.Files
 {
     public interface IFileLoader
     {

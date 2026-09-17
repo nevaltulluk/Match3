@@ -1,10 +1,10 @@
 using System;
 using Code.Containers;
-using Code.FileServices;
+using Code.Files;
 using Code.ServiceLocator;
 using UnityEngine;
 
-namespace Code
+namespace Code.Lives
 {
     // Wall-clock lives, not play-time lives: the next-life timestamp is UTC ticks on disk, so
     // closing the app, changing scenes, or sitting in the background still counts. Catch-up on

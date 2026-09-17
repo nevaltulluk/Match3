@@ -1,8 +1,8 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using Code.ServiceLocator;
 using UnityEngine;
 
-namespace Code.FileServices
+namespace Code.Files
 {
     public class FileManager : IService
     {

@@ -1,4 +1,4 @@
-namespace Code.FileServices
+namespace Code.Files
 {
     public enum FileType
     {

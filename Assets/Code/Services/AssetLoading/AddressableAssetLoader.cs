@@ -2,10 +2,10 @@ using System;
 using System.Collections.Generic;
 using Code.ServiceLocator;
 using UnityEngine;
+using UnityEngine.AddressableAssets;
 using UnityEngine.ResourceManagement.AsyncOperations;
-using UnityAddressables = UnityEngine.AddressableAssets.Addressables;
 
-namespace Code.Addressables
+namespace Code.AssetLoading
 {
     public class AddressableAssetLoader : IService
     {
@@ -18,14 +18,14 @@ namespace Code.Addressables
             asset = null;
             try
             {
-                AsyncOperationHandle<T> handle = UnityAddressables.LoadAssetAsync<T>(address);
+                AsyncOperationHandle<T> handle = Addressables.LoadAssetAsync<T>(address);
                 asset = handle.WaitForCompletion();
 
                 if (asset == null)
                 {
                     if (handle.IsValid())
                     {
-                        UnityAddressables.Release(handle);
+                        Addressables.Release(handle);
                     }
 
                     Debug.LogWarning($"Addressable asset not found: {address}");
@@ -45,7 +45,7 @@ namespace Code.Addressables
 
         public AsyncOperationHandle<T> LoadAsync<T>(string address) where T : UnityEngine.Object
         {
-            AsyncOperationHandle<T> handle = UnityAddressables.LoadAssetAsync<T>(address);
+            AsyncOperationHandle<T> handle = Addressables.LoadAssetAsync<T>(address);
             handle.Completed += operation =>
             {
                 if (operation.Status == AsyncOperationStatus.Succeeded && operation.Result != null)
@@ -67,14 +67,14 @@ namespace Code.Addressables
             {
                 if (handle.IsValid())
                 {
-                    UnityAddressables.Release(handle);
+                    Addressables.Release(handle);
                 }
 
                 _handles.Remove(asset);
             }
             else
             {
-                UnityAddressables.Release(asset);
+                Addressables.Release(asset);
             }
         }
 
@@ -84,7 +84,7 @@ namespace Code.Addressables
             {
                 if (handle.IsValid())
                 {
-                    UnityAddressables.Release(handle);
+                    Addressables.Release(handle);
                 }
             }
 

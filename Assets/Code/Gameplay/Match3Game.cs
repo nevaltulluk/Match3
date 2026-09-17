@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
+using Code.Configuration;
 using Code.Containers;
+using Code.Events;
 using Code.ServiceLocator;
 using Match3.Core;
 using Match3.Sim;

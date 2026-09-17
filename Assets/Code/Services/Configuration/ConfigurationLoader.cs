@@ -1,12 +1,12 @@
-using Code.Addressables;
+using Code.AssetLoading;
 using Code.Containers;
-using Code.FileServices;
+using Code.Files;
 using Code.ServiceLocator;
 using Match3.Core;
 using Match3.Sim;
 using UnityEngine;
 
-namespace Code
+namespace Code.Configuration
 {
     public class ConfigurationLoader : IService
     {

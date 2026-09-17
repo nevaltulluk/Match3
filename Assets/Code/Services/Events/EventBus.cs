@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using Code.ServiceLocator;
 using UnityEngine;
 
-namespace Code
+namespace Code.Events
 {
     public class EventBus : IService
     {

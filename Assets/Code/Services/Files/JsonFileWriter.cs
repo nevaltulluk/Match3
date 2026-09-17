@@ -1,8 +1,8 @@
-﻿using System;
+using System;
 using System.IO;
 using UnityEngine;
 
-namespace Code.FileServices
+namespace Code.Files
 {
     public class JsonFileWriter : IFileWriter
     {

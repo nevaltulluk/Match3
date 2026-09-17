@@ -1,3 +1,4 @@
+using Code.Events;
 using Code.ServiceLocator;
 using UnityEngine;
 using UnityEngine.SceneManagement;
