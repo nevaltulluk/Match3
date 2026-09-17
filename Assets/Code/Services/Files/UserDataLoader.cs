@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using Code.Containers;
 using Code.ServiceLocator;
 using UnityEngine;
 
@@ -7,15 +6,19 @@ namespace Code.Files
 {
     public class UserDataLoader : IService
     {
+        private readonly FileManager _fileManager;
+
         public UserData UserData { get; private set; }
         public bool IsReady { get; set; }
 
-        public UserDataLoader()
+        // Stays synchronous: this is a local File.ReadAllText, not an Addressables fetch, and the
+        // save file has to be there before anything asks which level the player is on.
+        public UserDataLoader(FileManager fileManager)
         {
-            FileManager fileManager = MainContainer.Instance.Resolve<FileManager>();
+            _fileManager = fileManager;
             string path = Constants.GetWritablePath(Constants.UserDataFileName);
 
-            if (fileManager.TryLoad(FileType.JSON, path, out UserData data))
+            if (_fileManager.TryLoad(FileType.JSON, path, out UserData data))
             {
                 UserData = data;
                 Debug.Log(UserData.ToString());
@@ -101,9 +104,8 @@ namespace Code.Files
 
         public bool Save()
         {
-            FileManager fileManager = MainContainer.Instance.Resolve<FileManager>();
             string path = Constants.GetWritablePath(Constants.UserDataFileName);
-            return fileManager.TryWrite(FileType.JSON, path, UserData);
+            return _fileManager.TryWrite(FileType.JSON, path, UserData);
         }
     }
 }

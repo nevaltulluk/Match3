@@ -25,12 +25,20 @@ namespace Code.Containers
             base.Awake();
             DontDestroyOnLoad(gameObject);
             Instance = this;
+
+            // Dependencies are handed over rather than fetched back out of this container, so each
+            // service names what it needs and the construction order below is the only place that
+            // has to be right. Nothing here does I/O; AppBootstrap drives that.
+            FileManager files = new FileManager();
+            AddressableAssetLoader addressables = new AddressableAssetLoader();
+            UserDataLoader userData = new UserDataLoader(files);
+
             Register(new EventBus());
-            Register(new FileManager());
-            Register(new AddressableAssetLoader());
-            Register(new UserDataLoader());
-            Register(new LivesService());
-            Register(new ConfigurationLoader());
+            Register(files);
+            Register(addressables);
+            Register(userData);
+            Register(new LivesService(userData));
+            Register(new ConfigurationLoader(addressables));
             Register(new RemoteConfigService());
             Register(new GameLoader());
 

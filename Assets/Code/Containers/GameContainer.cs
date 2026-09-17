@@ -34,7 +34,19 @@ namespace Code.Containers
             // GameSession is built here because the objective comes from the level being played and
             // from config, neither of which is scene data. Match3Game resolves it in Start, after
             // every Container.Awake has run.
-            Match3Config config = MainContainer.Instance.Resolve<ConfigurationLoader>().GameConfiguration.Match3;
+            ConfigurationLoader configuration = MainContainer.Instance.Resolve<ConfigurationLoader>();
+
+            // GameScene only loads once AppBootstrap has awaited this, so reaching here unready
+            // means someone found a route into the round that skipped boot. The fallbacks below
+            // still produce a playable level, but on defaults rather than on config.
+            if (!configuration.IsReady)
+            {
+                Debug.LogError(
+                    $"[{nameof(GameContainer)}] {nameof(ConfigurationLoader)} is not ready. " +
+                    "The round will run on built-in defaults.");
+            }
+
+            Match3Config config = configuration.GameConfiguration.Match3;
             UserDataLoader userData = MainContainer.Instance.Resolve<UserDataLoader>();
             LevelList levels = MainContainer.Instance.ResolveAsset<LevelList>();
 

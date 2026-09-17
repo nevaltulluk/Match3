@@ -1,5 +1,4 @@
 using System;
-using Code.Containers;
 using Code.Files;
 using Code.ServiceLocator;
 using UnityEngine;
@@ -24,9 +23,9 @@ namespace Code.Lives
 
         public TimeSpan TimeUntilNextLife { get; private set; }
 
-        public LivesService()
+        public LivesService(UserDataLoader userData)
         {
-            _userData = MainContainer.Instance.Resolve<UserDataLoader>();
+            _userData = userData;
             Apply(DateTime.UtcNow, persistChanges: true);
         }
 
