@@ -40,12 +40,12 @@ namespace Match3.Sim
         {
             return new SimTimings
             {
-                SwapSeconds = 0.154f,
-                SwapLeadSeconds = 0.044f,
-                FallSecondsPerCell = 0.143f,
-                MaxFallSeconds = 0.33f,
-                ClearToFallSeconds = 0.077f,
-                ClearStaggerSeconds = 0.009f,
+                SwapSeconds = 0.169f,
+                SwapLeadSeconds = 0.048f,
+                FallSecondsPerCell = 0.157f,
+                MaxFallSeconds = 0.363f,
+                ClearToFallSeconds = 0.085f,
+                ClearStaggerSeconds = 0.01f,
                 CascadeSeconds = 0f,
                 MaxPlaybackSpeed = 2f
             };

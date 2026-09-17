@@ -28,7 +28,7 @@ namespace Code.Gameplay
         [Header("Match clear")]
         [Tooltip("Anticipation pop before the piece dies.")]
         [Range(0.02f, 0.2f)]
-        public float MatchAnticipationSeconds = 0.077f;
+        public float MatchAnticipationSeconds = 0.085f;
 
         [Tooltip("Peak of the anticipation. Past ~1.15 a matched piece starts covering its neighbours.")]
         [Range(1f, 1.3f)]
@@ -36,7 +36,7 @@ namespace Code.Gameplay
 
         [Tooltip("Shrink and fade out. Runs while the pieces above are already falling.")]
         [Range(0.05f, 0.3f)]
-        public float DestroySeconds = 0.143f;
+        public float DestroySeconds = 0.157f;
 
         [Tooltip("Scale the piece shrinks to before the view is recycled.")]
         [Range(0f, 0.6f)]
@@ -48,7 +48,7 @@ namespace Code.Gameplay
 
         [Tooltip("Delay per piece already landing below this one in the same column.")]
         [Range(0f, 0.06f)]
-        public float FallStaggerSeconds = 0.02f;
+        public float FallStaggerSeconds = 0.022f;
 
         [Tooltip("Cap on the stagger rank, so a full-column refill does not trail off down the board.")]
         [Range(0, 8)]
@@ -56,7 +56,7 @@ namespace Code.Gameplay
 
         [Tooltip("Per-row delay on the opening drop only. The intro is allowed to be theatrical.")]
         [Range(0f, 0.15f)]
-        public float EntranceStaggerSeconds = 0.055f;
+        public float EntranceStaggerSeconds = 0.061f;
 
         [Header("Landing")]
         [Range(1f, 1.3f)]
@@ -66,14 +66,14 @@ namespace Code.Gameplay
         public float LandingSquashY = 0.88f;
 
         [Range(0.01f, 0.1f)]
-        public float LandingSquashSeconds = 0.05f;
+        public float LandingSquashSeconds = 0.055f;
 
         [Tooltip("The piece springs back past its own height before settling. This is the bounce.")]
         [Range(1f, 1.25f)]
         public float LandingReboundStretchY = 1.09f;
 
         [Range(0.01f, 0.2f)]
-        public float LandingReboundSeconds = 0.06f;
+        public float LandingReboundSeconds = 0.066f;
 
         [Tooltip("Squash-and-spring cycles per landing. One reads as an impact, two as a bounce.")]
         [Range(1, 3)]
@@ -84,7 +84,7 @@ namespace Code.Gameplay
         public float LandingBounceDecay = 0.45f;
 
         [Range(0.03f, 0.2f)]
-        public float LandingRecoverSeconds = 0.077f;
+        public float LandingRecoverSeconds = 0.085f;
 
         [Tooltip("A touch of overshoot on the last leg, so the piece settles rather than stops.")]
         public Ease LandingRecoverEase = Ease.OutBack;
@@ -105,14 +105,14 @@ namespace Code.Gameplay
         public float SpecialOvershootScale = 1.15f;
 
         [Range(0.1f, 0.5f)]
-        public float SpecialCreateSeconds = 0.286f;
+        public float SpecialCreateSeconds = 0.315f;
 
         [Tooltip("Camera kick when a TNT goes off, in cells. The grid still has to stay readable through it.")]
         [Range(0f, 0.5f)]
         public float DetonationShakeCells = 0.22f;
 
         [Range(0.05f, 0.6f)]
-        public float DetonationShakeSeconds = 0.33f;
+        public float DetonationShakeSeconds = 0.363f;
 
         [Tooltip("Direction changes over the shake. Low reads as a sway, high as a rattle.")]
         [Range(4, 40)]

@@ -1885,30 +1885,30 @@ MonoBehaviour:
   _feel:
     SwapEase: 6
     RejectLeanCells: 0.2
-    MatchAnticipationSeconds: 0.077
+    MatchAnticipationSeconds: 0.085
     MatchPopScale: 1.1
-    DestroySeconds: 0.143
+    DestroySeconds: 0.157
     DestroyEndScale: 0.2
     FallEase: 5
-    FallStaggerSeconds: 0.02
+    FallStaggerSeconds: 0.022
     MaxStaggeredFalls: 4
-    EntranceStaggerSeconds: 0.055
+    EntranceStaggerSeconds: 0.061
     LandingStretchX: 1.12
     LandingSquashY: 0.88
-    LandingSquashSeconds: 0.05
+    LandingSquashSeconds: 0.055
     LandingReboundStretchY: 1.09
-    LandingReboundSeconds: 0.06
+    LandingReboundSeconds: 0.066
     LandingBounces: 2
     LandingBounceDecay: 0.45
-    LandingRecoverSeconds: 0.077
+    LandingRecoverSeconds: 0.085
     LandingRecoverEase: 27
     LandingFullImpactCells: 3
     LandingShortFallImpact: 0.5
     SpecialShrinkScale: 0.6
     SpecialOvershootScale: 1.15
-    SpecialCreateSeconds: 0.286
+    SpecialCreateSeconds: 0.315
     DetonationShakeCells: 0.22
-    DetonationShakeSeconds: 0.33
+    DetonationShakeSeconds: 0.363
     DetonationShakeVibrato: 18
     DetonationShakeDegrees: 0.7
     NormalPop:

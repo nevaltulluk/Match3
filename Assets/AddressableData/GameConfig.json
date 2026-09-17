@@ -31,12 +31,12 @@
     "LongMatchBonus": 20,
     "HugeMatchBonus": 50,
     "SpecialMatchLength": 4,
-    "SwapSeconds": 0.154,
-    "SwapLeadSeconds": 0.044,
-    "FallSecondsPerCell": 0.143,
-    "MaxFallSeconds": 0.33,
-    "ClearToFallSeconds": 0.077,
-    "ClearStaggerSeconds": 0.009,
+    "SwapSeconds": 0.169,
+    "SwapLeadSeconds": 0.048,
+    "FallSecondsPerCell": 0.157,
+    "MaxFallSeconds": 0.363,
+    "ClearToFallSeconds": 0.085,
+    "ClearStaggerSeconds": 0.01,
     "CascadeSeconds": 0.0,
     "MaxPlaybackSpeed": 2.0
   }
