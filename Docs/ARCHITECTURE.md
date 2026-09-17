@@ -71,21 +71,23 @@ first and becomes playable first, with no in-flight set to shrink.
 ## Arrival is polled, not chained
 
 Nothing in the sim subscribes to a tween. The view calls `PieceTracker.MarkArrived(id)` when a
-piece lands, and `MatchSim.IsIdle` is a predicate over state. See
-[ADR 0002](ADR/0002-polled-arrival.md).
+piece lands, and `MatchSim.IsIdle` is a predicate over state. Retargeting kills tweens constantly
+and an interrupted one can swallow its own completion, so a callback chain would be holding state
+nothing can inspect.
 
 ## Two score totals
 
 `GameSession.Resolved` is core truth and jumps the moment `SwapResolver` returns.
 `GameSession.Displayed` trails it, advancing as each tier's pops actually play. The HUD reads
-`Displayed`; the outcome and the best score read `Resolved`. See
-[ADR 0003](ADR/0003-two-score-totals.md).
+`Displayed`, so the number climbs with what the player is watching; the outcome and the best score
+read `Resolved`, so a cascade still draining when the limit ran out still counts.
 
 ## Timing vs feel
 
 `SimTimings` holds the numbers gameplay depends on and lives in the sim, tuned through remote
 config. `BoardFeel` holds the cosmetic ones - scales, eases, particle counts - and is a
-ScriptableObject an artist can drag sliders on. See [ADR 0004](ADR/0004-timings-vs-feel.md).
+ScriptableObject an artist can drag sliders on. The test for which home a new value belongs in is
+always the same: does changing it change what the player can do, or only what they see.
 
 ## Services and events
 

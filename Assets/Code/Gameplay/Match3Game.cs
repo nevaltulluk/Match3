@@ -28,8 +28,9 @@ namespace Code.Gameplay
         [SerializeField] private BoardView _view;
 
         [Tooltip("How many cascades may be in flight at once. Ships at 1: one cascade refuses every " +
-                 "cell until it ends. Raising it needs MatchSim.Reconcile wired in first - see " +
-                 "Docs/ADR/0005-per-cell-input-gate.md.")]
+                 "cell until it ends. Raising it needs MatchSim.Reconcile wired into this controller " +
+                 "first, which nothing calls today - without it an older chain's remaining tiers " +
+                 "describe a board that no longer exists and the view drifts out of agreement.")]
         [SerializeField] private int _maxActiveChains = 1;
 
         [Tooltip("Overrides the level's seed for every level. 0 leaves it to the level. Debug knob.")]

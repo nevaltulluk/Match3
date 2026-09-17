@@ -4,7 +4,8 @@ using Match3.Core;
 namespace Match3.Sim
 {
     // The single object the Unity layer holds: everything that depends on animation timing, with
-    // no UnityEngine reference. See Docs/ADR/0001-engine-free-core-and-sim.md.
+    // no UnityEngine reference, which is what lets the soak tests drive thousands of moves through
+    // this exact model in a couple of seconds.
     public sealed class MatchSim
     {
         private readonly List<ResolveChain> _chains = new List<ResolveChain>();
@@ -61,7 +62,9 @@ namespace Match3.Sim
             }
         }
 
-        // A predicate over state, never a chained tween callback. See Docs/ADR/0002-polled-arrival.md.
+        // A predicate over state, never a chained tween callback: any frame is inspectable, and
+        // interrupting playback is just dropping the chain rather than stranding a half-run chain
+        // of callbacks holding state nothing can see.
         public bool IsIdle => _chains.Count == 0 && Pieces.AllArrived;
 
         public void Reset(Board board)

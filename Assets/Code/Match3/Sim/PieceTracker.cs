@@ -6,7 +6,6 @@ namespace Match3.Sim
     // Every piece has two positions: the cell the board says it belongs in (target) and the cell
     // its view actually rests at (settled, absent while it is moving). Keeping both is what makes
     // a desync detectable without asking whether anything is animating.
-    // See Docs/ARCHITECTURE.md and Docs/ADR/0005-per-cell-input-gate.md.
     public sealed class PieceTracker
     {
         private readonly Dictionary<int, GridPos> _targets = new Dictionary<int, GridPos>();

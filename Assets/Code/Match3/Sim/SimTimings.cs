@@ -4,8 +4,8 @@ using Match3.Core;
 namespace Match3.Sim
 {
     // The timings gameplay depends on: how long the board waits before it will accept the next
-    // thing. Purely cosmetic values live in BoardFeel instead.
-    // See Docs/ADR/0004-timings-vs-feel.md.
+    // thing. Split from BoardFeel on exactly that test - does changing this change what the player
+    // can do, or only what they see. Purely cosmetic values live in BoardFeel instead.
     public struct SimTimings
     {
         // Past this many cleared cells the stagger stops growing. A twelve-piece TNT clear must not

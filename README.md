@@ -54,5 +54,8 @@ where it is, and it is why `Services/` may not reference anything outside itself
 
 ## Architecture
 
-See [Docs/ARCHITECTURE.md](Docs/ARCHITECTURE.md) for how Core, Sim and the Unity layer divide the
-work, and [Docs/ADR](Docs/ADR) for the decisions behind the shape it has.
+A move resolves instantly and is then replayed slowly. `Match3.Core` returns a whole cascade in one
+call, already scored, with the board in its final state; `Match3.Sim` replays it a tier at a time
+and answers whether a given cell is legal to touch right now; the Unity layer draws the result.
+
+See [Docs/ARCHITECTURE.md](Docs/ARCHITECTURE.md) for how the three divide the work.

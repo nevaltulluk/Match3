@@ -5,8 +5,10 @@ using UnityEngine;
 namespace Code.Gameplay
 {
     // The round: the level's objective, the counters it is judged against, and two score totals.
-    // Resolved is core truth, Displayed is what the HUD shows.
-    // See Docs/ADR/0003-two-score-totals.md.
+    // Resolved is core truth and jumps the moment the cascade resolves; Displayed trails it and is
+    // what the HUD shows, so the number climbs with the tier the player is actually watching. The
+    // outcome and the saved best read Resolved, so nothing earned is lost to an animation that was
+    // still draining when the limit ran out.
     public sealed class GameSession : IService
     {
         public GameSession(LevelObjective objective, int levelNumber, int bestScore, int seed = 0)

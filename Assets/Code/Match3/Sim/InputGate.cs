@@ -3,7 +3,9 @@ using Match3.Core;
 namespace Match3.Sim
 {
     // Decides whether a swap is legal right now, one cell at a time rather than one board at a
-    // time. See Docs/ADR/0005-per-cell-input-gate.md.
+    // time. A global "is anything animating" rule is wrong in both directions: too strict, because
+    // the bottom of the board settles long before the top and stays untouchable anyway, and too
+    // lax, because it misses several motionless desyncs the identity compare below catches.
     public sealed class InputGate
     {
         private readonly PieceTracker _tracker;
