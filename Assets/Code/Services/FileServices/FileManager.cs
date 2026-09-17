@@ -15,8 +15,7 @@ namespace Code.FileServices
         {
             _loaders = new Dictionary<FileType, IFileLoader>
             {
-                { FileType.JSON, new JsonFileLoader() },
-                { FileType.XML, new XmlFileLoader() }
+                { FileType.JSON, new JsonFileLoader() }
             };
             _writers = new Dictionary<FileType, IFileWriter>
             {
