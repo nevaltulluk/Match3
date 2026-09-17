@@ -5,11 +5,8 @@ using UnityEngine;
 namespace Code.Gameplay
 {
     // The round: the level's objective, the counters it is judged against, and two score totals.
-    //
-    // Resolved is core truth and moves the instant SwapResolver returns. Displayed trails it,
-    // advancing as each tier's pops actually play. The HUD reads Displayed so the number climbs
-    // with what the player is watching, while the outcome and the best score read Resolved so
-    // nothing is lost to an animation that was still draining when the limit ran out.
+    // Resolved is core truth, Displayed is what the HUD shows.
+    // See Docs/ADR/0003-two-score-totals.md.
     public sealed class GameSession : IService
     {
         public GameSession(LevelObjective objective, int levelNumber, int bestScore, int seed = 0)

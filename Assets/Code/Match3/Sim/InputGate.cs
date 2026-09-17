@@ -2,12 +2,8 @@ using Match3.Core;
 
 namespace Match3.Sim
 {
-    // Decides whether a swap is legal right now. The whole test is "does the piece the view is
-    // showing at this cell still match the board", which is strictly stronger than asking
-    // whether anything is moving: a cell mid-pop that gravity has already refilled, a spawn
-    // still sliding down from off-board, and a freshly morphed TNT are all motionless desyncs
-    // that the id compare catches. It is also self-maintaining, so the bottom of the board -
-    // which settles first - becomes playable soonest with no in-flight set to shrink.
+    // Decides whether a swap is legal right now, one cell at a time rather than one board at a
+    // time. See Docs/ADR/0005-per-cell-input-gate.md.
     public sealed class InputGate
     {
         private readonly PieceTracker _tracker;
@@ -17,8 +13,8 @@ namespace Match3.Sim
             _tracker = tracker;
         }
 
-        // Ships at 1, which makes Draining reject every input and reproduces the classic
-        // single-chain state machine exactly. Raising it is all concurrent input needs.
+        // Ships at 1, so one cascade in flight refuses every cell - the classic single-chain state
+        // machine. Raising it is all concurrent input needs.
         public int MaxActiveChains { get; set; } = 1;
 
         public bool IsCellStable(Board board, GridPos cell)

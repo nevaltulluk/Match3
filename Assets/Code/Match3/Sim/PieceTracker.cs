@@ -3,9 +3,10 @@ using Match3.Core;
 
 namespace Match3.Sim
 {
-    // Every piece has two positions: the cell the board says it belongs in (Target) and the
-    // cell its view actually rests at (Settled, absent while it is moving). Keeping both is
-    // what makes a desync detectable without asking whether anything is animating.
+    // Every piece has two positions: the cell the board says it belongs in (target) and the cell
+    // its view actually rests at (settled, absent while it is moving). Keeping both is what makes
+    // a desync detectable without asking whether anything is animating.
+    // See Docs/ARCHITECTURE.md and Docs/ADR/0005-per-cell-input-gate.md.
     public sealed class PieceTracker
     {
         private readonly Dictionary<int, GridPos> _targets = new Dictionary<int, GridPos>();
@@ -100,10 +101,9 @@ namespace Match3.Sim
 
         // ---- Choreography: advance targets one resolve tier at a time -------------------
         //
-        // SwapResolver mutates the board to its final state in one call, so reconciling
-        // straight against it would collapse a whole cascade into a single frame. Replaying
-        // the tiers keeps the presentation staged, and because these are exactly the
-        // mutations ResolveTier made, the tracker equals the board again at the last tier.
+        // SwapResolver mutates the board to its final state in one call, so reconciling straight
+        // against it would collapse a whole cascade into a single frame. These replay exactly the
+        // mutations ResolveTier made, so the tracker equals the board again at the last tier.
 
         public void SwapTargets(GridPos a, GridPos b, List<PieceDelta> deltas)
         {

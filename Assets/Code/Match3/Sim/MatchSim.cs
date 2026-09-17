@@ -3,10 +3,8 @@ using Match3.Core;
 
 namespace Match3.Sim
 {
-    // The single object the Unity layer holds. Everything that depends on animation timing -
-    // which pieces have arrived, whether an input is legal, how far behind the view is - lives
-    // in here with no UnityEngine reference, so a headless solver measures the same game
-    // players get instead of a timing-free approximation of it.
+    // The single object the Unity layer holds: everything that depends on animation timing, with
+    // no UnityEngine reference. See Docs/ADR/0001-engine-free-core-and-sim.md.
     public sealed class MatchSim
     {
         private readonly List<ResolveChain> _chains = new List<ResolveChain>();
@@ -63,7 +61,7 @@ namespace Match3.Sim
             }
         }
 
-        // Idle is a predicate over state, never a chained tween callback.
+        // A predicate over state, never a chained tween callback. See Docs/ADR/0002-polled-arrival.md.
         public bool IsIdle => _chains.Count == 0 && Pieces.AllArrived;
 
         public void Reset(Board board)

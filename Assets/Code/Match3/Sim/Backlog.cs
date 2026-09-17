@@ -2,9 +2,9 @@ using System;
 
 namespace Match3.Sim
 {
-    // Turns the queued animation pool into a playback speed. A large pool is allowed to
-    // finish faster, but only by making each presented animation a little quicker than the
-    // last - never by jumping the current tween to double speed the moment work piles up.
+    // Turns the queued animation pool into a playback speed. A large pool is allowed to finish
+    // faster, but only by making each presented animation a little quicker than the last - never
+    // by jumping the tween already on screen to double speed the moment work piles up.
     public sealed class Backlog
     {
         // How much faster the next pop or fall is allowed to run vs the one on screen now.

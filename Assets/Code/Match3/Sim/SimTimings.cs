@@ -4,9 +4,8 @@ using Match3.Core;
 namespace Match3.Sim
 {
     // The timings gameplay depends on: how long the board waits before it will accept the next
-    // thing. The sim and the view read the same numbers, so a headless solver measures the game
-    // players actually get. Purely cosmetic values - scales, eases, particle counts - are not here;
-    // they live in BoardFeel, which is why they can sit in the Inspector.
+    // thing. Purely cosmetic values live in BoardFeel instead.
+    // See Docs/ADR/0004-timings-vs-feel.md.
     public struct SimTimings
     {
         // Past this many cleared cells the stagger stops growing. A twelve-piece TNT clear must not
