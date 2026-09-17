@@ -68,7 +68,7 @@ MonoBehaviour:
   m_text: Play
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 435fe0145bb284947905f3c9c5aec10b, type: 2}
-  m_sharedMaterial: {fileID: 2100000, guid: 1225122b1dfc434bad1363e3c05c946d, type: 2}
+  m_sharedMaterial: {fileID: 2100000, guid: 1686c25adf0a200478c720caa87e6e9b, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []

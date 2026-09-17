@@ -1,4 +1,6 @@
+using Code.Containers;
 using Code.Data;
+using Code.FileServices;
 using UnityEngine;
 
 namespace Code.UI
@@ -8,25 +10,35 @@ namespace Code.UI
     // only which prefab lands in it and what number it shows.
     public sealed class LevelParentView : MonoBehaviour
     {
-        [SerializeField] private GameData _gameData;
-        [SerializeField] private LevelList _levels;
-
         [Tooltip("Bottom to top: current level, +1, +2, +3.")]
         [SerializeField] private RectTransform[] _slots = new RectTransform[4];
 
         [SerializeField] private LevelView _levelPrefab;
         [SerializeField] private LevelView _hardLevelPrefab;
 
+        private UserDataLoader _userData;
+        private LevelList _levels;
         private LevelView[] _spawned;
         private bool[] _spawnedHard;
 
         private void Start()
         {
-            if (_gameData == null || _levels == null || _levelPrefab == null || _hardLevelPrefab == null)
+            // MainContainer comes from InitScene on DontDestroyOnLoad, so entering play on MainScene
+            // directly leaves nothing to resolve.
+            if (MainContainer.Instance == null)
             {
-                Debug.LogError($"[{nameof(LevelParentView)}] Game data, level list and both level prefabs must be assigned.");
+                Debug.LogError($"[{nameof(LevelParentView)}] No {nameof(MainContainer)}. Enter play from InitScene.");
                 return;
             }
+
+            if (_levelPrefab == null || _hardLevelPrefab == null)
+            {
+                Debug.LogError($"[{nameof(LevelParentView)}] Both level prefabs must be assigned.");
+                return;
+            }
+
+            _userData = MainContainer.Instance.Resolve<UserDataLoader>();
+            _levels = MainContainer.Instance.ResolveAsset<LevelList>();
 
             _spawned = new LevelView[_slots.Length];
             _spawnedHard = new bool[_slots.Length];
@@ -41,7 +53,7 @@ namespace Code.UI
                 return;
             }
 
-            int currentLevel = _gameData.CurrentLevel;
+            int currentLevel = _userData.CurrentLevel;
 
             for (int i = 0; i < _slots.Length; i++)
             {
@@ -62,6 +74,7 @@ namespace Code.UI
                 }
 
                 _spawned[i].SetLevelNumber(number);
+                _spawned[i].SetTimed(_levels.IsTimed(number));
             }
         }
 

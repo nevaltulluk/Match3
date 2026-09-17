@@ -13,6 +13,12 @@ namespace Code.RemoteConfig
     {
         private const float FetchTimeoutSeconds = 3f;
 
+#if UNITY_EDITOR
+        // Pins the variant in the editor so either popup can be inspected without touching the
+        // dashboard. Set to null to go back to fetching.
+        private static readonly GameEndPopupVariant? EditorVariantOverride = null;
+#endif
+
         public bool IsReady { get; set; }
 
         private GameEndPopupVariant _gameEndPopupVariant = GameEndPopupVariant.A;
@@ -27,6 +33,17 @@ namespace Code.RemoteConfig
                 IsReady = true;
                 return;
             }
+
+#if UNITY_EDITOR
+            if (EditorVariantOverride.HasValue)
+            {
+                _gameEndPopupVariant = EditorVariantOverride.Value;
+                _fetched = true;
+                IsReady = true;
+                Debug.Log($"[RemoteConfig] Editor override: {RemoteConfigKeys.GameEndPopupVariant}={_gameEndPopupVariant}");
+                return;
+            }
+#endif
 
             try
             {

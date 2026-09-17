@@ -1,4 +1,6 @@
+using Code.Containers;
 using Code.Data;
+using Code.FileServices;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -9,9 +11,6 @@ namespace Code.UI
     // one. MainMenuView owns the click; this owns the look.
     public sealed class PlayButtonView : MonoBehaviour
     {
-        [SerializeField] private GameData _gameData;
-        [SerializeField] private LevelList _levels;
-
         [Header("Targets")]
         [SerializeField] private TMP_Text _label;
         [SerializeField] private Image _buttonImage;
@@ -30,19 +29,41 @@ namespace Code.UI
         [SerializeField] private Sprite _redFirstDetailSprite;
         [SerializeField] private Sprite _redSecondDetailSprite;
 
+        private UserDataLoader _userData;
+        private LevelList _levels;
+
         // Covers both ways the button comes back into view: a freshly loaded menu scene after a
         // round, and a menu that hides and shows its screens instead of reloading them.
         private void OnEnable() => Refresh();
 
         public void Refresh()
         {
-            if (_gameData == null || _levels == null)
+            if (!TryResolve())
             {
-                Debug.LogError($"[{nameof(PlayButtonView)}] Game data and level list must be assigned.");
                 return;
             }
 
-            Apply(_levels.IsHard(_gameData.CurrentLevel));
+            Apply(_levels.IsHard(_userData.CurrentLevel));
+        }
+
+        private bool TryResolve()
+        {
+            if (_userData != null && _levels != null)
+            {
+                return true;
+            }
+
+            // MainContainer comes from InitScene on DontDestroyOnLoad, so entering play on MainScene
+            // directly leaves nothing to resolve.
+            if (MainContainer.Instance == null)
+            {
+                Debug.LogError($"[{nameof(PlayButtonView)}] No {nameof(MainContainer)}. Enter play from InitScene.");
+                return false;
+            }
+
+            _userData = MainContainer.Instance.Resolve<UserDataLoader>();
+            _levels = MainContainer.Instance.ResolveAsset<LevelList>();
+            return true;
         }
 
         private void Apply(bool isHard)

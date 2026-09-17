@@ -29,7 +29,7 @@ namespace Code.Gameplay
         [Tooltip("Ships at 1, which makes Draining reject every input and reproduces the classic Idle gate.")]
         [SerializeField] private int _maxActiveChains = 1;
 
-        [Tooltip("0 draws a fresh seed each round. Set it to reproduce a run.")]
+        [Tooltip("Overrides the level's seed for every level. 0 leaves it to the level. Debug knob.")]
         [SerializeField] private int _seed;
 
         [Tooltip("Minimum intro time. Input also waits until the entrance drop has finished.")]
@@ -48,7 +48,12 @@ namespace Code.Gameplay
         private IReadOnlyList<ResolveStep> _pendingSteps;
         private State _state;
         private float _stateElapsed;
-        private bool _timeExpired;
+        private bool _limitReached;
+
+        // The deepest tier presented since the board was last quiet. Tracked here rather than in the
+        // HUD because overlapping chains make "which tier belongs to this settle" a question only the
+        // thing that drives the chains can answer.
+        private int _topCascade;
 
         public bool IsReady { get; set; }
 
@@ -64,6 +69,10 @@ namespace Code.Gameplay
         // channel (SwapRequested already travels on it); it cannot return a piece id this frame.
         public bool TryCellAt(Vector3 world, out GridPos cell) => _view.TryCellAt(world, out cell);
 
+        // The other direction, for anything that has to draw at a cell - the combo popup reads the
+        // cells off MatchCleared and needs them in world space.
+        public Vector3 WorldCentreOf(GridPos cell) => _view.WorldCentreOf(cell);
+
         public bool TrySettledPieceAt(GridPos cell, out int pieceId)
         {
             pieceId = Piece.NoId;
@@ -71,6 +80,11 @@ namespace Code.Gameplay
                    && _sim.Pieces.TrySettledAt(cell, out pieceId)
                    && _board[cell].Id == pieceId;
         }
+
+        // The one fact input needs beyond a piece id: a second tap on a TNT lights it instead of
+        // re-selecting it. Read off the board, so it is the same piece the tap has already validated.
+        public bool IsTntAt(GridPos cell) =>
+            _sim != null && _board.InBounds(cell) && _board[cell].Type == PieceType.Tnt;
 
         public bool TryCellOfPiece(int pieceId, out GridPos cell)
         {
@@ -95,7 +109,7 @@ namespace Code.Gameplay
                 view.Nudge = nudge;
             }
         }
-
+        
         private void Start()
         {
             // GameContainer has already reported the cause; leaving _sim null keeps Update inert
@@ -118,7 +132,11 @@ namespace Code.Gameplay
 
             _view.Animator.Configure(config.CreateTimings());
 
-            int seed = _seed != 0 ? _seed : Environment.TickCount;
+            // The field wins so it stays useful for reproducing a bug on a level that authors its own
+            // board; the level's seed is the default, and only when neither is set does the round deal
+            // something new.
+            int authored = _seed != 0 ? _seed : _session.Seed;
+            int seed = authored != 0 ? authored : Environment.TickCount;
             _random = new SeededRandom(seed);
             _shuffleRandom = SeededRandom.ForShuffle(seed);
 
@@ -132,7 +150,15 @@ namespace Code.Gameplay
 
             _session.Start();
             _bus.Subscribe<SwapRequested>(OnSwapRequested);
-            _bus.Fire(new GameStarted(_board.Width, _board.Height, _session.Total));
+            _bus.Subscribe<DetonateRequested>(OnDetonateRequested);
+            _bus.Fire(new GameStarted(
+                _board.Width,
+                _board.Height,
+                _session.LevelNumber,
+                _session.BestScore,
+                _session.Objective));
+
+            PublishLimit();
 
             Enter(State.Intro);
             IsReady = true;
@@ -141,6 +167,7 @@ namespace Code.Gameplay
         private void OnDestroy()
         {
             _bus?.Unsubscribe<SwapRequested>(OnSwapRequested);
+            _bus?.Unsubscribe<DetonateRequested>(OnDetonateRequested);
         }
 
         private void Update()
@@ -176,10 +203,28 @@ namespace Code.Gameplay
 
             if (_session.Tick(deltaTime))
             {
-                _timeExpired = true;
+                _limitReached = true;
             }
 
-            _bus.Fire(new TimeChanged(_session.Remaining, _session.Total));
+            // A move level has no clock to report, and publishing one would leave the HUD deciding
+            // which widget to believe.
+            if (_session.Objective.IsTimed)
+            {
+                _bus.Fire(new TimeChanged(_session.Remaining, _session.Total));
+            }
+        }
+
+        // The level's own limit, whichever it is. Fired once at the start so the HUD opens on the
+        // full budget rather than on a zero that the first swap corrects.
+        private void PublishLimit()
+        {
+            if (_session.Objective.IsTimed)
+            {
+                _bus.Fire(new TimeChanged(_session.Remaining, _session.Total));
+                return;
+            }
+
+            _bus.Fire(new MovesChanged(_session.MovesRemaining, _session.MovesTotal));
         }
 
         private void TickSim(float deltaTime)
@@ -215,11 +260,13 @@ namespace Code.Gameplay
                     continue;
                 }
 
+                _topCascade = Mathf.Max(_topCascade, step.CascadeIndex);
+
                 // Score is staged here rather than at accept time so the number climbs with the
                 // tier the player is watching.
                 int granted = _session.Advance(step.ScoreDelta);
                 _bus.Fire(new ScoreChanged(_session.Displayed, granted));
-                _bus.Fire(new MatchCleared(step.Cleared, step.CascadeIndex, tiers[i].ChainId));
+                _bus.Fire(new MatchCleared(step.Cleared, step.CascadeIndex, step.ScoreDelta, tiers[i].ChainId));
 
                 for (int s = 0; s < step.SpecialsCreated.Count; s++)
                 {
@@ -243,7 +290,7 @@ namespace Code.Gameplay
                     break;
 
                 case State.Idle:
-                    if (_timeExpired)
+                    if (_limitReached || _session.Cleared)
                     {
                         Finish();
                     }
@@ -313,9 +360,61 @@ namespace Code.Gameplay
             }
 
             _session.AddResolved(outcome.TotalScore);
+            SpendMove();
             _pendingSteps = outcome.Steps;
             _sim.ApplySwap(request.From, request.To);
             Enter(State.Swapping);
+        }
+
+        // Accepted player actions cost a move on a move-limited level. A rejected swap and the
+        // shuffle that follows a deadlock are the game's doing, so they are free.
+        private void SpendMove()
+        {
+            if (_session.Objective.IsTimed)
+            {
+                return;
+            }
+
+            if (_session.ConsumeMove())
+            {
+                _limitReached = true;
+            }
+
+            _bus.Fire(new MovesChanged(_session.MovesRemaining, _session.MovesTotal));
+        }
+
+        private void OnDetonateRequested(DetonateRequested request)
+        {
+            // No rejection feedback here. The only way this fails is a cell that stopped being a
+            // settled TNT between the tap and this call, and a shake on a piece the player is no
+            // longer looking at teaches them nothing.
+            if (!AcceptsInput || !_sim.CanDetonate(_board, request.Cell))
+            {
+                return;
+            }
+
+            SwapOutcome outcome = DetonationResolver.TryDetonate(
+                _board,
+                request.Cell,
+                _rules,
+                _random,
+                resolveDeadlock: false);
+
+            if (!outcome.Valid)
+            {
+                return;
+            }
+
+            _session.AddResolved(outcome.TotalScore);
+
+            // Lighting a TNT is a move like any other: it is the player spending their turn on the
+            // board, and a free detonation would make a move budget mean nothing on a board with one.
+            SpendMove();
+
+            // Straight to Draining: nothing changed places, so there is no swap for the first tier
+            // to wait on, and the blast starts on the frame the fuse was lit.
+            _sim.BeginChain(outcome.Steps);
+            Enter(State.Draining);
         }
 
         private void Reject(SwapRequested request)
@@ -375,6 +474,21 @@ namespace Code.Gameplay
                 _bus.Fire(new ScoreChanged(_session.Displayed, owed));
             }
 
+            int topCascade = _topCascade;
+            _topCascade = 0;
+
+            // The round is decided before the board is repaired. The other order plays a pointless
+            // shuffle animation over a level that is already won or lost.
+            if (_limitReached || _session.Cleared)
+            {
+                Finish();
+                return;
+            }
+
+            // Announced only on a settle the player keeps playing through: a verdict on the cascade
+            // sliding in over the end popup would be two announcements fighting for one beat.
+            _bus.Fire(new BoardSettled(topCascade));
+
             // Deadlock is checked on drain rather than inside TrySwap: with overlapping chains one
             // move's end-of-cascade board is not the final board.
             if (!PossibleMoveFinder.HasAnyMove(_board, _rules.MinMatch))
@@ -384,26 +498,22 @@ namespace Code.Gameplay
                 return;
             }
 
-            if (_timeExpired)
-            {
-                Finish();
-                return;
-            }
-
             Enter(State.Idle);
         }
 
-        // The round ends only once the board is quiet, so a cascade in flight when the timer runs
-        // out still pays out and the counter climbs into the result popup instead of snapping.
+        // The round ends only once the board is quiet, so a cascade in flight when the limit ran out
+        // still pays out and the counter climbs into the result popup instead of snapping.
         private void Finish()
         {
+            // Read before End, purely so the outcome is computed from the same counters the state
+            // machine decided on.
+            LevelOutcome outcome = _session.Outcome;
+
             _session.End();
             Enter(State.GameOver);
 
             _bus.Fire(new ScoreChanged(_session.Displayed, 0));
-
-            // Plan 3 owns high scores; until then nothing claims a new best.
-            _bus.Fire(new GameEnded(_session.Resolved, isNewBest: false));
+            _bus.Fire(new GameEnded(_session.Resolved, _session.LevelNumber, outcome, _session.Objective));
         }
 
         private void Enter(State state)

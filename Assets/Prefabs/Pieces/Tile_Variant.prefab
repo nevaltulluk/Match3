@@ -9,6 +9,18 @@ PrefabInstance:
     m_TransformParent: {fileID: 0}
     m_Modifications:
     - target: {fileID: 850312503221935026, guid: 384baa498cd01024c926445ee4999dda, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 0.27172974
+      objectReference: {fileID: 0}
+    - target: {fileID: 850312503221935026, guid: 384baa498cd01024c926445ee4999dda, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 0.2611837
+      objectReference: {fileID: 0}
+    - target: {fileID: 850312503221935026, guid: 384baa498cd01024c926445ee4999dda, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 1.1016047
+      objectReference: {fileID: 0}
+    - target: {fileID: 850312503221935026, guid: 384baa498cd01024c926445ee4999dda, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0
       objectReference: {fileID: 0}
@@ -50,15 +62,31 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2803317859884676220, guid: 384baa498cd01024c926445ee4999dda, type: 3}
       propertyPath: m_Name
-      value: Tile_BlueVariant
+      value: Tile_Variant
       objectReference: {fileID: 0}
     - target: {fileID: 8354931943726983296, guid: 384baa498cd01024c926445ee4999dda, type: 3}
       propertyPath: m_Sprite
       value: 
-      objectReference: {fileID: 21300000, guid: 3f3e704ae82ed1243bcf960b2a90e4f0, type: 3}
+      objectReference: {fileID: 4049241093946860894, guid: b186a24a34fde874989a2819414d7203, type: 3}
     - target: {fileID: 8354931943726983296, guid: 384baa498cd01024c926445ee4999dda, type: 3}
       propertyPath: m_Color.a
       value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8354931943726983296, guid: 384baa498cd01024c926445ee4999dda, type: 3}
+      propertyPath: m_Color.b
+      value: 0.5660378
+      objectReference: {fileID: 0}
+    - target: {fileID: 8354931943726983296, guid: 384baa498cd01024c926445ee4999dda, type: 3}
+      propertyPath: m_Color.g
+      value: 0.2777184
+      objectReference: {fileID: 0}
+    - target: {fileID: 8354931943726983296, guid: 384baa498cd01024c926445ee4999dda, type: 3}
+      propertyPath: m_Color.r
+      value: 0.21537907
+      objectReference: {fileID: 0}
+    - target: {fileID: 8354931943726983296, guid: 384baa498cd01024c926445ee4999dda, type: 3}
+      propertyPath: m_DrawMode
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

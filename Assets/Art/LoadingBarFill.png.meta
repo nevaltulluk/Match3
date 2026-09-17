@@ -1,10 +1,31 @@
 fileFormatVersion: 2
-guid: 2ccf41e25c75c1a42ab868cbbdcd5636
+guid: 6697e2f9e6b65df45b6ef2ea09848b6d
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: -4570153536982545689
-    second: Rope_0
+      213: 346221171508873113
+    second: LoadingBarFill_0
+  - first:
+      213: 4457990311069373526
+    second: LoadingBarFill_1
+  - first:
+      213: 1039870639836705007
+    second: LoadingBarFill_2
+  - first:
+      213: -7271866278604959870
+    second: LoadingBarFill_3
+  - first:
+      213: -7697624396463087171
+    second: LoadingBarFill_4
+  - first:
+      213: 7646488724790449286
+    second: LoadingBarFill_5
+  - first:
+      213: 5494265636884964796
+    second: LoadingBarFill_6
+  - first:
+      213: 5077361668629483974
+    second: LoadingBarFill_7
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -56,9 +77,7 @@ TextureImporter:
   spriteGenerateFallbackPhysicsShape: 1
   alphaUsage: 1
   alphaIsTransparency: 1
-  spriteTessellationMethod: 0
   spriteTessellationDetail: -1
-  spriteGeometrySubdivision: -1
   textureType: 8
   textureShape: 1
   singleChannelComponent: 0
@@ -99,7 +118,7 @@ TextureImporter:
     androidETC2FallbackOverride: 0
     forceMaximumCompressionQuality_BC6H_BC7: 0
   - serializedVersion: 4
-    buildTarget: Android
+    buildTarget: WebGL
     maxTextureSize: 2048
     resizeAlgorithm: 0
     textureFormat: -1
@@ -115,23 +134,23 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: Rope_0
+      name: LoadingBarFill_0
       rect:
         serializedVersion: 2
-        x: 512
-        y: 200
-        width: 216
-        height: 922
+        x: 65
+        y: 280
+        width: 2044
+        height: 170
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
-      border: {x: 0, y: 434, z: 0, w: 417}
+      border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 7ea0923629d8390c0800000000000000
-      internalID: -4570153536982545689
+      spriteID: 997818532560ec400800000000000000
+      internalID: 346221171508873113
       vertices: []
       indices: 
       edges: []
@@ -140,7 +159,7 @@ TextureImporter:
     customData: 
     physicsShape: []
     bones: []
-    spriteID: c688c3a45cac838499a6097708ddf482
+    spriteID: 8731a6ecf27b8bc47866f49c57a50a33
     internalID: 0
     vertices: []
     indices: 
@@ -148,11 +167,16 @@ TextureImporter:
     weights: []
     secondaryTextures: []
     spriteCustomMetadata:
-      entries:
-      - key: SpriteEditor.SliceSettings
-        value: '{"sliceOnImport":false,"gridCellCount":{"x":1.0,"y":1.0},"gridSpriteSize":{"x":64.0,"y":64.0},"gridSpriteOffset":{"x":0.0,"y":0.0},"gridSpritePadding":{"x":0.0,"y":0.0},"pivot":{"x":0.5,"y":0.5},"pivotPixels":{"x":0.0,"y":0.0},"autoSlicingMethod":0,"spriteAlignment":0,"pivotUnitMode":0,"slicingType":0,"keepEmptyRects":false,"isAlternate":false}'
+      entries: []
     nameFileIdTable:
-      Rope_0: -4570153536982545689
+      LoadingBarFill_0: 346221171508873113
+      LoadingBarFill_1: 4457990311069373526
+      LoadingBarFill_2: 1039870639836705007
+      LoadingBarFill_3: -7271866278604959870
+      LoadingBarFill_4: -7697624396463087171
+      LoadingBarFill_5: 7646488724790449286
+      LoadingBarFill_6: 5494265636884964796
+      LoadingBarFill_7: 5077361668629483974
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

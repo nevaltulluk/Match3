@@ -77,6 +77,8 @@ namespace Match3.Sim
 
         public bool CanSwap(Board board, GridPos a, GridPos b) => Gate.CanSwap(board, a, b, _chains.Count);
 
+        public bool CanDetonate(Board board, GridPos cell) => Gate.CanDetonate(board, cell, _chains.Count);
+
         // The board is already at its final state by the time this is called - TrySwap resolved
         // the whole cascade - so the swap itself is retargeted here and the tiers are played
         // back over the following ticks.

@@ -4,7 +4,7 @@ namespace Match3.Sim
 {
     // Turns the queued animation pool into a playback speed. A large pool is allowed to
     // finish faster, but only by making each presented animation a little quicker than the
-    // last - never by jumping the current tween to 3x the moment work piles up.
+    // last - never by jumping the current tween to double speed the moment work piles up.
     public sealed class Backlog
     {
         // How much faster the next pop or fall is allowed to run vs the one on screen now.
@@ -13,9 +13,9 @@ namespace Match3.Sim
         // How fast the multiplier eases back to real time once the pool is a single tier.
         private const float SmoothDownRate = 4f;
 
-        private float _maxSpeed = 3f;
+        private float _maxSpeed = 2f;
 
-        public Backlog(float maxSpeed = 3f)
+        public Backlog(float maxSpeed = 2f)
         {
             MaxSpeed = maxSpeed;
         }

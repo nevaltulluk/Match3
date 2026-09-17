@@ -1,0 +1,105 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fef10f42697930b40a95a67f3e271abe, type: 3}
+  m_Name: LevelList
+  m_EditorClassIdentifier: 
+  _levels:
+  - IsHard: 0
+    Limit: 0
+    Seconds: 60
+    Moves: 0
+    TargetScore: 0
+    Seeds:
+    - 41044
+    - 75471
+    - 93952
+  - IsHard: 0
+    Limit: 1
+    Seconds: 0
+    Moves: 25
+    TargetScore: 1200
+    Seeds:
+    - 111022
+    - 54044
+    - 91175
+  - IsHard: 0
+    Limit: 0
+    Seconds: 60
+    Moves: 0
+    TargetScore: 0
+    Seeds:
+    - 50094
+    - 18383
+    - 114603
+  - IsHard: 1
+    Limit: 1
+    Seconds: 0
+    Moves: 22
+    TargetScore: 1800
+    Seeds:
+    - 63045
+    - 49663
+    - 119837
+  - IsHard: 1
+    Limit: 0
+    Seconds: 50
+    Moves: 0
+    TargetScore: 0
+    Seeds:
+    - 73416
+    - 100032
+    - 67807
+  - IsHard: 0
+    Limit: 1
+    Seconds: 0
+    Moves: 20
+    TargetScore: 2200
+    Seeds:
+    - 30913
+    - 56015
+    - 30345
+  - IsHard: 0
+    Limit: 0
+    Seconds: 50
+    Moves: 0
+    TargetScore: 0
+    Seeds:
+    - 106233
+    - 7758
+    - 100081
+  - IsHard: 1
+    Limit: 1
+    Seconds: 0
+    Moves: 18
+    TargetScore: 2600
+    Seeds:
+    - 117187
+    - 38569
+    - 68475
+  - IsHard: 0
+    Limit: 0
+    Seconds: 45
+    Moves: 0
+    TargetScore: 0
+    Seeds:
+    - 18494
+    - 78989
+    - 91495
+  - IsHard: 1
+    Limit: 1
+    Seconds: 0
+    Moves: 16
+    TargetScore: 3000
+    Seeds:
+    - 111810
+    - 80666
+    - 74643

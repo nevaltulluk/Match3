@@ -8,6 +8,10 @@ namespace Code.Gameplay
 {
   public sealed class BoardView : MonoBehaviour
     {
+        // The plates are a hint under the pieces rather than a surface, so the checker is authored
+        // at 25/255: visible on an empty cell, invisible under a piece.
+        private const float TileAlpha = 25f / 255f;
+
         [SerializeField] private PiecePool _pool;
         [SerializeField] private BoardAnimator _animator;
         [SerializeField] private PieceVisualCatalog _catalog;
@@ -31,17 +35,27 @@ namespace Code.Gameplay
         [Tooltip("How much of the cell the plate covers. 1 fills it; a touch under 1 leaves a gap.")]
         [SerializeField] [Range(0.5f, 1.2f)] private float _tileFill = 0.95f;
 
+        [Tooltip("Checkerboard plate colour for cells where column + row is even.")]
+        [SerializeField] private Color _tileTintEven = new Color(0f, 0f, 1f, TileAlpha);
+
+        [Tooltip("Checkerboard plate colour for cells where column + row is odd.")]
+        [SerializeField] private Color _tileTintOdd = new Color(1f, 1f, 1f, TileAlpha);
+
         [Tooltip("Single plate behind the whole grid. Sized to columns x rows on Build.")]
         [SerializeField] private SpriteRenderer _tileBackground;
 
         [Tooltip("World units added on each side so the frame sits outside the pieces.")]
         [SerializeField] private float _tileBackgroundBorder = 0.3f;
 
+        [Tooltip("Shaken when a TNT goes off. Left empty this is the main camera, and the board root if there is none.")]
+        [SerializeField] private Transform _shakeTarget;
+
         private readonly Dictionary<int, PieceView> _views = new Dictionary<int, PieceView>();
         private readonly List<PieceView> _popping = new List<PieceView>();
         private readonly List<int> _arrived = new List<int>();
         private readonly List<SpriteRenderer> _tiles = new List<SpriteRenderer>();
 
+        private Transform _shaken;
         private int _width;
         private int _height;
         private bool _popFxFailed;
@@ -57,6 +71,8 @@ namespace Code.Gameplay
         public Transform BoardRoot => _boardRoot != null ? _boardRoot : transform;
 
         public float CellSize => _cellSize;
+
+        public float TileFill => _tileFill;
 
         public int ViewCount => _views.Count;
 
@@ -93,6 +109,8 @@ namespace Code.Gameplay
             {
                 _popFx.Configure(_cellSize);
             }
+
+            _shaken = ResolveShakeTarget();
 
             FitTileBackground();
             BuildTiles();
@@ -235,12 +253,27 @@ namespace Code.Gameplay
             RecycleFinishedPops();
         }
 
-        public Vector3 WorldOf(GridPos cell)
+        public Vector3 WorldOf(GridPos cell) => WorldOf(cell.X, cell.Y, _width, _height);
+
+        public Vector3 WorldOf(int x, int y, int width, int height)
         {
-            float x = (cell.X - (_width - 1) * 0.5f) * _cellSize;
-            float y = (cell.Y - (_height - 1) * 0.5f) * _cellSize;
-            return new Vector3(x, y, 0f);
+            float px = (x - (width - 1) * 0.5f) * _cellSize;
+            float py = (y - (height - 1) * 0.5f) * _cellSize;
+            return new Vector3(px, py, 0f);
         }
+
+        public void SizeTile(SpriteRenderer tile)
+        {
+            if (tile == null)
+            {
+                return;
+            }
+
+            FitTile(tile, _cellSize * _tileFill);
+        }
+
+        // Parity of the two indices, so the board reads as a checkerboard however it is sized.
+        public Color TileTintAt(int x, int y) => ((x + y) & 1) == 0 ? _tileTintEven : _tileTintOdd;
 
         // Cell-first input resolution. Sprite hit-testing is wrong here: a falling sprite sits
         // between cells and would answer with a piece the gate cannot validate.
@@ -338,7 +371,7 @@ namespace Code.Gameplay
 
             if (detonation)
             {
-                _animator.Shake(BoardRoot);
+                _animator.Shake(_shaken);
             }
 
             // Fired at the cell the sim cleared rather than at the sprite: the debris belongs where
@@ -415,6 +448,20 @@ namespace Code.Gameplay
             }
 
             _popFx.Prewarm(_catalog.TntPopFx, _feel.SpecialPop);
+        }
+
+        // The camera by default rather than the board: a detonation should move everything the player
+        // is looking at, and the HUD sits on an overlay canvas, so shaking the camera leaves the score
+        // and the clock still legible. Resolved once per Build - Camera.main is a tagged-object search.
+        private Transform ResolveShakeTarget()
+        {
+            if (_shakeTarget != null)
+            {
+                return _shakeTarget;
+            }
+
+            Camera camera = Camera.main;
+            return camera != null ? camera.transform : BoardRoot;
         }
 
         private PieceView Adopt(int pieceId, Piece piece, Vector3 home, GridPos cell)
@@ -508,6 +555,7 @@ namespace Code.Gameplay
                     xf.localPosition = WorldOf(new GridPos(x, y));
                     xf.localRotation = Quaternion.identity;
                     xf.localScale = Vector3.one;
+                    tile.color = TileTintAt(x, y);
                     FitTile(tile, size);
                     _tiles.Add(tile);
                 }

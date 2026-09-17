@@ -1,17 +1,14 @@
 using Code.Containers;
-using Code.Data;
 using UnityEngine;
 using UnityEngine.UI;
 
 namespace Code.UI
 {
-    // The menu has exactly one action for now: play the level the game data reports. The levels array
-    // beside it draws itself from the same two assets and is not selectable yet - when it is, the
-    // level it reports replaces the current level below.
+    // The menu has exactly one action for now: play the level the player is on. The levels array beside
+    // it is not selectable yet - when it is, it passes the picked level to GameLoader instead of the
+    // current one, and nothing else here changes.
     public sealed class MainMenuView : MonoBehaviour
     {
-        [SerializeField] private GameData _gameData;
-        [SerializeField] private LevelList _levels;
         [SerializeField] private Button _playButton;
 
         private GameLoader _loader;
@@ -38,6 +35,6 @@ namespace Code.UI
             }
         }
 
-        private void OnPlayClicked() => _loader.LoadGame(_levels.DifficultyOf(_gameData.CurrentLevel));
+        private void OnPlayClicked() => _loader.LoadCurrentLevel();
     }
 }

@@ -5,7 +5,8 @@ using UnityEngine.InputSystem;
 
 namespace Code.Gameplay
 {
-    // Both required gestures over one pointer. Everything resolves cell-first - screen point to grid
+    // Both required gestures over one pointer, plus the second tap on a TNT that lights it where it
+    // stands. Everything resolves cell-first - screen point to grid
     // coordinates to board[cell] - and is then validated by piece id. Sprite hit-testing would be
     // wrong here: a falling sprite sits between cells and answers with a piece the gate cannot
     // confirm, which is precisely the desync the id compare exists to catch.
@@ -144,6 +145,16 @@ namespace Code.Gameplay
 
             if (_selectedId == Piece.NoId || _selectedId == tappedId)
             {
+                // Tapping the same piece twice used to just re-select it. On a TNT that second tap
+                // is the fuse: it reads as deliberate, it cannot be reached by a stray single tap,
+                // and it spends a TNT the player has no neighbour to spare for.
+                if (_selectedId == tappedId && _game.IsTntAt(tapped))
+                {
+                    ClearSelection();
+                    _bus.Fire(new DetonateRequested(tapped));
+                    return;
+                }
+
                 Select(tappedId);
                 return;
             }

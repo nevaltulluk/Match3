@@ -9,9 +9,11 @@ namespace Code.Gameplay
     public sealed class PieceView : MonoBehaviour
     {
         [SerializeField] private SpriteRenderer _renderer;
+        [SerializeField] private Transform _visual;
 
         private Vector3 _home;
         private Vector3 _nudge;
+        private Vector3 _restScale = Vector3.one;
 
         public int PieceId { get; private set; } = CorePiece.NoId;
 
@@ -41,6 +43,16 @@ namespace Code.Gameplay
             }
         }
 
+        // The sprite lives one level down, so deformation and position never share a transform: the
+        // root is where the piece is, this is what it looks like. Anything squashing or popping the
+        // piece writes here, which leaves the root free to carry attachments that must not deform.
+        public Transform Visual => _visual != null ? _visual : transform;
+
+        // The scale the prefab was authored at, which is the size the board was laid out against in
+        // the Scene view. Anything deforming the sprite scales this rather than identity, and
+        // returns to it when it is done - resetting to one plays the board at a size nobody chose.
+        public Vector3 RestScale => _restScale;
+
         public Color Tint
         {
             get => _renderer.color;
@@ -68,7 +80,7 @@ namespace Code.Gameplay
             _renderer.sortingOrder = sortingOrder;
             _nudge = Vector3.zero;
             _home = home;
-            transform.localScale = Vector3.one;
+            ResetVisual();
             Apply();
         }
 
@@ -86,12 +98,17 @@ namespace Code.Gameplay
             Piece = CorePiece.Empty;
             _nudge = Vector3.zero;
             _renderer.color = Color.white;
-            transform.localScale = Vector3.one;
+            ResetVisual();
         }
+
+        public void ResetVisual() => Visual.localScale = _restScale;
 
         public bool IsAt(Vector3 position, float tolerance) => (_home - position).sqrMagnitude <= tolerance * tolerance;
 
         public override string ToString() => $"piece {PieceId} {Piece}";
+
+        // Read once, before the pool can hand the piece out and before anything has deformed it.
+        private void Awake() => _restScale = Visual.localScale;
 
         private void Apply() => transform.localPosition = _home + _nudge;
 
@@ -100,7 +117,12 @@ namespace Code.Gameplay
         {
             if (_renderer == null)
             {
-                _renderer = GetComponent<SpriteRenderer>();
+                _renderer = GetComponentInChildren<SpriteRenderer>(true);
+            }
+
+            if (_visual == null && _renderer != null)
+            {
+                _visual = _renderer.transform;
             }
         }
 #endif

@@ -28,7 +28,7 @@ namespace Code.Gameplay
         [Header("Match clear")]
         [Tooltip("Anticipation pop before the piece dies.")]
         [Range(0.02f, 0.2f)]
-        public float MatchAnticipationSeconds = 0.07f;
+        public float MatchAnticipationSeconds = 0.077f;
 
         [Tooltip("Peak of the anticipation. Past ~1.15 a matched piece starts covering its neighbours.")]
         [Range(1f, 1.3f)]
@@ -36,7 +36,7 @@ namespace Code.Gameplay
 
         [Tooltip("Shrink and fade out. Runs while the pieces above are already falling.")]
         [Range(0.05f, 0.3f)]
-        public float DestroySeconds = 0.13f;
+        public float DestroySeconds = 0.143f;
 
         [Tooltip("Scale the piece shrinks to before the view is recycled.")]
         [Range(0f, 0.6f)]
@@ -48,7 +48,7 @@ namespace Code.Gameplay
 
         [Tooltip("Delay per piece already landing below this one in the same column.")]
         [Range(0f, 0.06f)]
-        public float FallStaggerSeconds = 0.018f;
+        public float FallStaggerSeconds = 0.02f;
 
         [Tooltip("Cap on the stagger rank, so a full-column refill does not trail off down the board.")]
         [Range(0, 8)]
@@ -56,23 +56,46 @@ namespace Code.Gameplay
 
         [Tooltip("Per-row delay on the opening drop only. The intro is allowed to be theatrical.")]
         [Range(0f, 0.15f)]
-        public float EntranceStaggerSeconds = 0.05f;
+        public float EntranceStaggerSeconds = 0.055f;
 
         [Header("Landing")]
-        [Range(1f, 1.15f)]
-        public float LandingStretchX = 1.05f;
+        [Range(1f, 1.3f)]
+        public float LandingStretchX = 1.12f;
 
-        [Range(0.85f, 1f)]
-        public float LandingSquashY = 0.95f;
+        [Range(0.75f, 1f)]
+        public float LandingSquashY = 0.88f;
 
         [Range(0.01f, 0.1f)]
-        public float LandingSquashSeconds = 0.045f;
+        public float LandingSquashSeconds = 0.05f;
+
+        [Tooltip("The piece springs back past its own height before settling. This is the bounce.")]
+        [Range(1f, 1.25f)]
+        public float LandingReboundStretchY = 1.09f;
+
+        [Range(0.01f, 0.2f)]
+        public float LandingReboundSeconds = 0.06f;
+
+        [Tooltip("Squash-and-spring cycles per landing. One reads as an impact, two as a bounce.")]
+        [Range(1, 3)]
+        public int LandingBounces = 2;
+
+        [Tooltip("How much of the previous bounce the next one keeps, in both size and length.")]
+        [Range(0.2f, 0.9f)]
+        public float LandingBounceDecay = 0.45f;
 
         [Range(0.03f, 0.2f)]
-        public float LandingRecoverSeconds = 0.08f;
+        public float LandingRecoverSeconds = 0.077f;
 
-        [Tooltip("A touch of overshoot on the recovery is the whole bounce. It should be barely visible.")]
+        [Tooltip("A touch of overshoot on the last leg, so the piece settles rather than stops.")]
         public Ease LandingRecoverEase = Ease.OutBack;
+
+        [Tooltip("Fall distance in cells that lands at full strength. A one-cell hop must not bounce like a drop from off-board.")]
+        [Range(1, 8)]
+        public int LandingFullImpactCells = 3;
+
+        [Tooltip("How much bounce the shortest possible fall keeps.")]
+        [Range(0f, 1f)]
+        public float LandingShortFallImpact = 0.5f;
 
         [Header("Special piece")]
         [Range(0.1f, 1f)]
@@ -82,14 +105,22 @@ namespace Code.Gameplay
         public float SpecialOvershootScale = 1.15f;
 
         [Range(0.1f, 0.5f)]
-        public float SpecialCreateSeconds = 0.26f;
+        public float SpecialCreateSeconds = 0.286f;
 
-        [Tooltip("Board nudge when a TNT goes off, in cells. Tiny - the grid still has to be readable.")]
-        [Range(0f, 0.2f)]
-        public float DetonationShakeCells = 0.06f;
+        [Tooltip("Camera kick when a TNT goes off, in cells. The grid still has to stay readable through it.")]
+        [Range(0f, 0.5f)]
+        public float DetonationShakeCells = 0.22f;
 
-        [Range(0.05f, 0.4f)]
-        public float DetonationShakeSeconds = 0.16f;
+        [Range(0.05f, 0.6f)]
+        public float DetonationShakeSeconds = 0.33f;
+
+        [Tooltip("Direction changes over the shake. Low reads as a sway, high as a rattle.")]
+        [Range(4, 40)]
+        public int DetonationShakeVibrato = 18;
+
+        [Tooltip("Camera twist on top of the kick, in degrees. Most of the punch for the least travel - and it never pushes the board off-screen.")]
+        [Range(0f, 3f)]
+        public float DetonationShakeDegrees = 0.7f;
 
         [Header("Particles")]
         [Tooltip("A normal clear: pop plus crumbs, kept inside its own cell.")]
@@ -146,8 +177,8 @@ namespace Code.Gameplay
                 LifetimeMax = 0.34f,
                 SpeedMin = 1f,
                 SpeedMax = 1.9f,
-                SizeMin = 0.1f,
-                SizeMax = 0.2f,
+                SizeMin = 0.2f,
+                SizeMax = 0.4f,
                 StartRadiusCells = 0.12f,
                 Gravity = 3.5f,
                 SpinTurnsPerSecond = 0.6f
@@ -163,8 +194,8 @@ namespace Code.Gameplay
                 LifetimeMax = 0.42f,
                 SpeedMin = 2f,
                 SpeedMax = 4.2f,
-                SizeMin = 0.12f,
-                SizeMax = 0.26f,
+                SizeMin = 0.24f,
+                SizeMax = 0.52f,
                 StartRadiusCells = 0.18f,
                 Gravity = 3f,
                 SpinTurnsPerSecond = 1f

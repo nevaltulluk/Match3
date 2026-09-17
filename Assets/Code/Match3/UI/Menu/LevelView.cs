@@ -9,6 +9,9 @@ namespace Code.UI
     {
         [SerializeField] private TMP_Text _numberText;
 
+        [Tooltip("Shown only on time-limited levels.")]
+        [SerializeField] private GameObject _timerIcon;
+
         public int LevelNumber { get; private set; }
 
         public void SetLevelNumber(int number)
@@ -22,6 +25,19 @@ namespace Code.UI
             }
 
             _numberText.text = number.ToString();
+        }
+
+        // The icon is the only thing on the menu that says a level runs on a clock rather than on a
+        // move budget, so a slot reused for a different number has to be told again.
+        public void SetTimed(bool isTimed)
+        {
+            if (_timerIcon == null)
+            {
+                Debug.LogError($"[{nameof(LevelView)}] {nameof(_timerIcon)} is not assigned on {name}.");
+                return;
+            }
+
+            _timerIcon.SetActive(isTimed);
         }
     }
 }

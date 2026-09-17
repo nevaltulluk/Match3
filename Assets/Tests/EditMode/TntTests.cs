@@ -67,6 +67,65 @@ namespace Match3.Core.Tests
         }
 
         [Test]
+        public void TappingATntDetonatesItWhereItStands()
+        {
+            Board board = IsolatedTntBoard();
+            Match3Rules rules = BoardBuilder.RulesFor(board);
+
+            SwapOutcome outcome = DetonationResolver.TryDetonate(board, new GridPos(2, 3), rules, new SeededRandom(4));
+            ResolveStep first = outcome.Steps[0];
+
+            Assert.IsTrue(outcome.Valid, "A TNT can be spent without moving anything.");
+            Assert.AreEqual(1, first.Detonations.Count);
+            Assert.AreEqual(new GridPos(2, 3), first.Detonations[0].Origin, "The fuse is the tapped cell itself.");
+            Assert.AreEqual(8, first.Detonations[0].Affected.Count);
+            CollectionAssert.Contains(first.Cleared, new GridPos(2, 3), "The TNT goes with its own blast.");
+            Assert.AreEqual(9, first.Cleared.Count, "The TNT plus the eight cells around it.");
+            Assert.IsEmpty(first.SpecialsCreated, "Lighting a TNT is not a match, so it earns no new one.");
+        }
+
+        [Test]
+        public void TappingATntScoresEveryCellItTakesOut()
+        {
+            Board board = IsolatedTntBoard();
+            Match3Rules rules = BoardBuilder.RulesFor(board);
+
+            SwapOutcome outcome = DetonationResolver.TryDetonate(board, new GridPos(2, 3), rules, new SeededRandom(4));
+
+            Assert.AreEqual(9 * 10, outcome.Steps[0].ScoreDelta);
+        }
+
+        [Test]
+        public void TappingATntChainsIntoTheNextOneJustLikeAMatchDoes()
+        {
+            Board board = ChainedTntBoard();
+            Match3Rules rules = BoardBuilder.RulesFor(board);
+
+            SwapOutcome outcome = DetonationResolver.TryDetonate(board, new GridPos(2, 3), rules, new SeededRandom(4));
+            ResolveStep first = outcome.Steps[0];
+
+            Assert.AreEqual(2, first.Detonations.Count, "The second TNT goes off inside the same step.");
+            Assert.AreEqual(new GridPos(2, 3), first.Detonations[0].Origin);
+            Assert.AreEqual(new GridPos(3, 3), first.Detonations[1].Origin);
+            Assert.AreEqual(12, first.Cleared.Count);
+        }
+
+        [Test]
+        public void TappingAnythingButATntChangesNothing()
+        {
+            Board board = IsolatedTntBoard();
+            Match3Rules rules = BoardBuilder.RulesFor(board);
+            int untouched = board[0, 0].Id;
+
+            SwapOutcome outcome = DetonationResolver.TryDetonate(board, new GridPos(0, 0), rules, new SeededRandom(4));
+
+            Assert.IsFalse(outcome.Valid);
+            Assert.IsEmpty(outcome.Steps);
+            Assert.AreEqual(untouched, board[0, 0].Id, "A rejected move leaves the board exactly as it was.");
+            Assert.AreEqual(PieceType.Tnt, board[2, 3].Type);
+        }
+
+        [Test]
         public void ABoardWhoseOnlyMoveIsATntSwapIsNotDeadlocked()
         {
             Board board = IsolatedTntOnLatinSquare();

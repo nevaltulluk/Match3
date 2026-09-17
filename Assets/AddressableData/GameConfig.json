@@ -29,13 +29,13 @@
     "PointsPerPiece": 10,
     "CascadeBonus": 0.5,
     "SpecialMatchLength": 4,
-    "SwapSeconds": 0.14,
-    "SwapLeadSeconds": 0.04,
-    "FallSecondsPerCell": 0.13,
-    "MaxFallSeconds": 0.3,
-    "ClearToFallSeconds": 0.07,
-    "ClearStaggerSeconds": 0.008,
+    "SwapSeconds": 0.154,
+    "SwapLeadSeconds": 0.044,
+    "FallSecondsPerCell": 0.143,
+    "MaxFallSeconds": 0.33,
+    "ClearToFallSeconds": 0.077,
+    "ClearStaggerSeconds": 0.009,
     "CascadeSeconds": 0.0,
-    "MaxPlaybackSpeed": 3.0
+    "MaxPlaybackSpeed": 2.0
   }
 }

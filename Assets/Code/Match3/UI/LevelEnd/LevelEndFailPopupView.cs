@@ -1,33 +1,31 @@
 using Code.Containers;
-using Code.Data;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
 namespace Code.UI
 {
-    // Shown over the finished board when the level is lost. A level is limited either by time or by
-    // moves, and that is the only thing separating the two headers, so it is one flag rather than a
-    // string the caller passes in.
+    // Shown over the finished board when the round is lost. A level is limited either by time or by
+    // moves, and that is the only thing separating the two headers, so the summary's limit picks one
+    // rather than the caller passing a string.
+    //
+    // Only a level with a target can be lost. A timed score-attack round has nothing to fail, so it
+    // always ends on the success screen.
     public sealed class LevelEndFailPopupView : MonoBehaviour
     {
-        private const string NoTimeHeader = "No Time!";
-        private const string NoMovesHeader = "No Moves!";
-
-        [SerializeField] private GameData _gameData;
-        [SerializeField] private LevelList _levels;
+        private const string NoTimeHeader = "NO TIME!";
+        private const string NoMovesHeader = "NO MOVES!";
+        private const string TargetFormat = "{0:n0} / {1:n0}";
 
         [SerializeField] private TMP_Text _headerText;
 
-        [Tooltip("On for a level limited by time, off for one limited by moves.")]
-        [SerializeField] private bool _isTimedLevel = true;
+        [Tooltip("Optional. The score reached against the target that was missed.")]
+        [SerializeField] private TMP_Text _targetText;
 
         [SerializeField] private Button _retryButton;
         [SerializeField] private Button _backToMainMenuButton;
 
         private GameLoader _loader;
-
-        public bool IsTimedLevel => _isTimedLevel;
 
         private void Start()
         {
@@ -43,8 +41,6 @@ namespace Code.UI
 
             _retryButton.onClick.AddListener(OnRetryClicked);
             _backToMainMenuButton.onClick.AddListener(OnBackToMainMenuClicked);
-
-            ApplyHeader();
         }
 
         private void OnDestroy()
@@ -60,33 +56,25 @@ namespace Code.UI
             }
         }
 
-        public void SetTimedLevel(bool isTimedLevel)
+        public void Show(LevelEndSummary summary)
         {
-            _isTimedLevel = isTimedLevel;
-            ApplyHeader();
-        }
+            if (_headerText != null)
+            {
+                _headerText.text = summary.IsTimed ? NoTimeHeader : NoMovesHeader;
+            }
 
-        public void Show(bool isTimedLevel)
-        {
-            SetTimedLevel(isTimedLevel);
+            if (_targetText != null)
+            {
+                _targetText.text = string.Format(TargetFormat, summary.Score, summary.Objective.TargetScore);
+            }
+
             gameObject.SetActive(true);
         }
 
         public void Hide() => gameObject.SetActive(false);
 
-        private void ApplyHeader()
-        {
-            if (_headerText == null)
-            {
-                Debug.LogError($"[{nameof(LevelEndFailPopupView)}] {nameof(_headerText)} is not assigned.");
-                return;
-            }
-
-            _headerText.text = _isTimedLevel ? NoTimeHeader : NoMovesHeader;
-        }
-
         // A retry replays the level that was lost, so progress is left where it is.
-        private void OnRetryClicked() => _loader.LoadGame(_levels.DifficultyOf(_gameData.CurrentLevel));
+        private void OnRetryClicked() => _loader.LoadCurrentLevel();
 
         private void OnBackToMainMenuClicked() => _loader.LoadMainMenu();
     }

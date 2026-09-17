@@ -1,4 +1,6 @@
 using Code.Containers;
+using Code.Data;
+using Code.FileServices;
 using Code.ServiceLocator;
 using UnityEngine.SceneManagement;
 
@@ -26,10 +28,20 @@ namespace Code
             LoadScene(Constants.MainScene);
         }
 
-        // Which level config the next round runs on. There is one level today, so the menu always
-        // asks for Easy; when the levels array becomes selectable it passes the picked one here
-        // instead, and nothing else about the flow has to change.
+        // Which level config the next round runs on. It follows from the level being played, so the
+        // two calls below derive it; LoadGame stays public for a caller that picks one directly, which
+        // is what the levels array will do once it is selectable.
         public Difficulty SelectedDifficulty { get; private set; } = Difficulty.Easy;
+
+        // Where "play this level" lives, so a button only has to say which one it means. The level and
+        // its difficulty are two lookups away from each other, and a caller that knew about both would
+        // be free to get the pairing wrong.
+        // Progress is committed by LevelEndController the moment a level is cleared, so there is no
+        // "load the next one" here: the level the player is on is already the next one.
+        public void LoadCurrentLevel()
+        {
+            LoadGame(Levels.DifficultyOf(Progress.CurrentLevel));
+        }
 
         public void LoadGame(Difficulty difficulty)
         {
@@ -37,6 +49,10 @@ namespace Code
             _gameState = GameState.Game;
             LoadScene(Constants.GameScene);
         }
+
+        private static UserDataLoader Progress => MainContainer.Instance.Resolve<UserDataLoader>();
+
+        private static LevelList Levels => MainContainer.Instance.ResolveAsset<LevelList>();
 
         private static void LoadScene(string sceneName)
         {

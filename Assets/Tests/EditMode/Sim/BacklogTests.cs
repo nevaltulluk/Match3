@@ -79,9 +79,9 @@ namespace Match3.Sim.Tests
             {
                 backlog.Advance();
 
-                if (previous >= 3f)
+                if (previous >= backlog.MaxSpeed)
                 {
-                    Assert.AreEqual(3f, backlog.SpeedMultiplier, 0.0001f);
+                    Assert.AreEqual(backlog.MaxSpeed, backlog.SpeedMultiplier, 0.0001f);
                 }
                 else
                 {
@@ -93,7 +93,7 @@ namespace Match3.Sim.Tests
                 previous = backlog.SpeedMultiplier;
             }
 
-            Assert.AreEqual(3f, backlog.SpeedMultiplier, 0.0001f);
+            Assert.AreEqual(backlog.MaxSpeed, backlog.SpeedMultiplier, 0.0001f);
         }
 
         [Test]
@@ -107,7 +107,7 @@ namespace Match3.Sim.Tests
                 backlog.Advance();
             }
 
-            Assert.Greater(backlog.SpeedMultiplier, 2.5f);
+            Assert.AreEqual(backlog.MaxSpeed, backlog.SpeedMultiplier, 0.0001f);
 
             for (int tick = 0; tick < 240; tick++)
             {

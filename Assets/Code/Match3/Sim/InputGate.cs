@@ -36,5 +36,12 @@ namespace Match3.Sim
                    && IsCellStable(board, a)
                    && IsCellStable(board, b);
         }
+
+        // Lighting a TNT in place is the same question minus the neighbour: one cell, showing what
+        // the board says it is showing.
+        public bool CanDetonate(Board board, GridPos cell, int activeChains)
+        {
+            return activeChains < MaxActiveChains && IsCellStable(board, cell);
+        }
     }
 }

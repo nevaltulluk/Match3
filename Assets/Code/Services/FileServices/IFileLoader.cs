@@ -61,14 +61,14 @@ namespace Code.FileServices
                 PointsPerPiece = 10,
                 CascadeBonus = 0.5f,
                 SpecialMatchLength = 4,
-                SwapSeconds = 0.14f,
-                SwapLeadSeconds = 0.04f,
-                FallSecondsPerCell = 0.13f,
-                MaxFallSeconds = 0.3f,
-                ClearToFallSeconds = 0.07f,
-                ClearStaggerSeconds = 0.008f,
+                SwapSeconds = 0.154f,
+                SwapLeadSeconds = 0.044f,
+                FallSecondsPerCell = 0.143f,
+                MaxFallSeconds = 0.33f,
+                ClearToFallSeconds = 0.077f,
+                ClearStaggerSeconds = 0.009f,
                 CascadeSeconds = 0f,
-                MaxPlaybackSpeed = 3f
+                MaxPlaybackSpeed = 2f
             };
         }
 
@@ -149,13 +149,27 @@ namespace Code.FileServices
     {
         public string Name;
         public int CurrentLevel;
-        public System.Collections.Generic.List<string> Names;
-        public System.Collections.Generic.List<string> Scores;
-        public System.Collections.Generic.List<string> Dates;
+
+        // How many times the current level has been failed, which picks the board it deals next. Only
+        // meaningful for the level being played: clearing one resets it, and progression never goes
+        // back, so there is nothing to remember per level.
+        public int AttemptIndex;
+
+        // Best score per level, indexed by level number minus one. A score-attack level has no target
+        // to clear, so this is the number it is played for; a move level shows it beside the target.
+        public System.Collections.Generic.List<int> BestScores;
+
+        // LivesInitialized is the migration flag: existing saves predate the lives fields, and
+        // JsonUtility would otherwise read Lives as 0. The first load that sees false writes a
+        // full tank and never treats a real 0 as "never saved".
+        public bool LivesInitialized;
+        public int Lives;
+        public long NextLifeUtcTicks;
 
         public override string ToString()
         {
-            return $"Name: {Name}, CurrentLevel: {CurrentLevel}, Names: {string.Join(", ", Names)},\n Scores: {string.Join(", ", Scores)},\n Dates: {string.Join(", ", Dates)}";
+            string bestScores = BestScores != null ? string.Join(", ", BestScores) : "none";
+            return $"Name: {Name}, CurrentLevel: {CurrentLevel}, AttemptIndex: {AttemptIndex}, Lives: {Lives}, BestScores: {bestScores}";
         }
     }
 }

@@ -25,7 +25,11 @@ namespace Code.Gameplay
         private SimTimings _timings = SimTimings.Default();
         private BoardFeel _feel = new BoardFeel();
         private float _cellSize = 1f;
-        private Tween _shake;
+
+        // Two channels for one shake: the kick and the twist deform different properties of the same
+        // transform, and a shake tween has to own its property outright to be able to hand it back.
+        private Tween _shakeKick;
+        private Tween _shakeTwist;
 
         public void Configure(SimTimings timings) => _timings = timings;
 
@@ -69,7 +73,7 @@ namespace Code.Gameplay
             int cells = Mathf.Max(1, Mathf.RoundToInt(Mathf.Abs(view.Home.y - to.y) / _cellSize));
             float moveDuration = Duration(_timings.FallSeconds(cells), speed);
 
-            view.transform.localScale = Vector3.one;
+            view.ResetVisual();
 
             Sequence fall = DOTween.Sequence().SetTarget(view);
             if (delay > 0f)
@@ -81,7 +85,7 @@ namespace Code.Gameplay
 
             // A callback rather than another leg of this sequence: the squash must not be part of
             // what "still moving" means, and a fall interrupted in mid-air must not land at all.
-            fall.AppendCallback(() => Land(view, speed));
+            fall.AppendCallback(() => Land(view, cells, speed));
 
             Track(_move, view.PieceId, fall);
         }
@@ -103,16 +107,16 @@ namespace Code.Gameplay
             float anticipation = Duration(_feel.MatchAnticipationSeconds, speed);
             float destroy = Duration(Mathf.Max(0.01f, _feel.DestroySeconds), speed);
 
-            view.transform.localScale = Vector3.one;
+            view.ResetVisual();
 
             Sequence pop = DOTween.Sequence().SetTarget(view);
 
             if (anticipation > 0f)
             {
-                pop.Append(view.transform.DOScale(_feel.MatchPopScale, anticipation).SetEase(Ease.OutQuad));
+                pop.Append(view.Visual.DOScale(view.RestScale * _feel.MatchPopScale, anticipation).SetEase(Ease.OutQuad));
             }
 
-            pop.Append(view.transform.DOScale(_feel.DestroyEndScale, destroy).SetEase(Ease.InQuad));
+            pop.Append(view.Visual.DOScale(view.RestScale * _feel.DestroyEndScale, destroy).SetEase(Ease.InQuad));
             pop.Join(Fade(view, 0f, destroy).SetEase(Ease.InQuad));
 
             Track(_effect, view.PieceId, pop);
@@ -128,7 +132,7 @@ namespace Code.Gameplay
             float total = Duration(Mathf.Max(0.05f, _feel.SpecialCreateSeconds), speed);
 
             Sequence morph = DOTween.Sequence().SetTarget(view);
-            morph.Append(view.transform.DOScale(_feel.SpecialShrinkScale, total * 0.3f).SetEase(Ease.InQuad));
+            morph.Append(view.Visual.DOScale(view.RestScale * _feel.SpecialShrinkScale, total * 0.3f).SetEase(Ease.InQuad));
             morph.AppendCallback(() =>
             {
                 if (view != null)
@@ -136,8 +140,8 @@ namespace Code.Gameplay
                     view.Sprite = sprite;
                 }
             });
-            morph.Append(view.transform.DOScale(_feel.SpecialOvershootScale, total * 0.42f).SetEase(Ease.OutQuad));
-            morph.Append(view.transform.DOScale(Vector3.one, total * 0.28f).SetEase(Ease.OutQuad));
+            morph.Append(view.Visual.DOScale(view.RestScale * _feel.SpecialOvershootScale, total * 0.42f).SetEase(Ease.OutQuad));
+            morph.Append(view.Visual.DOScale(view.RestScale, total * 0.28f).SetEase(Ease.OutQuad));
 
             Track(_effect, view.PieceId, morph, () => ResetScale(view));
         }
@@ -159,31 +163,65 @@ namespace Code.Gameplay
             Track(_move, view.PieceId, shake);
         }
 
-        // Screen feedback for a detonation. Not stacked: a TNT clears a dozen cells in one tier, and
-        // a dozen overlapping shakes is a camera fault rather than an explosion.
+        // Screen feedback for a detonation. The caller passes the camera rather than the board, so the
+        // whole scene takes the hit while the HUD - drawn by an overlay canvas - stays where the
+        // player is reading it. The twist carries most of the punch for the least travel, which
+        // matters on a camera: a kick large enough to feel on its own shows the edge of the board.
+        //
+        // Not stacked: a TNT clears a dozen cells in one tier, and a dozen overlapping shakes is a
+        // camera fault rather than an explosion.
         public void Shake(Transform target)
         {
+            float distance = _feel.DetonationShakeCells * _cellSize;
+            float degrees = Mathf.Max(0f, _feel.DetonationShakeDegrees);
+
             if (target == null
-                || _feel.DetonationShakeCells <= 0f
                 || _feel.DetonationShakeSeconds <= 0f
-                || (_shake != null && _shake.IsActive()))
+                || (distance <= 0f && degrees <= 0f)
+                || Shaking)
             {
                 return;
             }
 
-            Vector3 home = target.localPosition;
+            float duration = _feel.DetonationShakeSeconds;
+            int vibrato = Mathf.Max(1, _feel.DetonationShakeVibrato);
 
-            _shake = target
-                .DOShakePosition(_feel.DetonationShakeSeconds, _feel.DetonationShakeCells * _cellSize, 14, 90f, false, true)
-                .SetTarget(target)
-                .OnKill(() =>
-                {
-                    if (target != null)
+            // Both channels put their property back by hand. A shake killed mid-swing leaves the
+            // transform wherever it happened to be, and on the camera that is a crooked board for the
+            // rest of the round rather than a piece that looks briefly wrong.
+            if (distance > 0f)
+            {
+                Vector3 home = target.localPosition;
+                _shakeKick = target
+                    .DOShakePosition(duration, distance, vibrato, 90f, false, true)
+                    .SetTarget(target)
+                    .OnKill(() =>
                     {
-                        target.localPosition = home;
-                    }
-                });
+                        if (target != null)
+                        {
+                            target.localPosition = home;
+                        }
+                    });
+            }
+
+            if (degrees > 0f)
+            {
+                Quaternion facing = target.localRotation;
+                _shakeTwist = target
+                    .DOShakeRotation(duration, new Vector3(0f, 0f, degrees), vibrato, 90f, true)
+                    .SetTarget(target)
+                    .OnKill(() =>
+                    {
+                        if (target != null)
+                        {
+                            target.localRotation = facing;
+                        }
+                    });
+            }
         }
+
+        private bool Shaking =>
+            (_shakeKick != null && _shakeKick.IsActive()) || (_shakeTwist != null && _shakeTwist.IsActive());
 
         public void SnapTo(PieceView view, Vector3 to)
         {
@@ -204,17 +242,25 @@ namespace Code.Gameplay
             KillAll(_effect);
             KillAll(_squash);
 
-            if (_shake != null && _shake.IsActive())
+            if (_shakeKick != null && _shakeKick.IsActive())
             {
-                _shake.Kill();
+                _shakeKick.Kill();
             }
 
-            _shake = null;
+            if (_shakeTwist != null && _shakeTwist.IsActive())
+            {
+                _shakeTwist.Kill();
+            }
+
+            _shakeKick = null;
+            _shakeTwist = null;
         }
 
-        // Squash on impact, recover with a hint of overshoot. Small numbers on purpose: every piece
-        // in a refill lands, so anything dramatic here turns a cascade into a wobble.
-        private void Land(PieceView view, float speed)
+        // Squash on impact, spring back past its own height, and repeat with less of everything until
+        // it settles. The second, smaller cycle is what reads as a bounce - one cycle alone reads as a
+        // flinch. Scale only: the piece is already at its final position by the time this runs, so a
+        // long ring-down costs the cascade nothing, but it must stay inside its own cell.
+        private void Land(PieceView view, int fallCells, float speed)
         {
             if (view == null || _feel.LandingSquashSeconds <= 0f)
             {
@@ -223,15 +269,53 @@ namespace Code.Gameplay
 
             KillSquash(view.PieceId);
 
-            Vector3 squash = new Vector3(_feel.LandingStretchX, _feel.LandingSquashY, 1f);
-            float into = Duration(_feel.LandingSquashSeconds, speed);
-            float back = Duration(_feel.LandingRecoverSeconds, speed);
+            float stretchX = _feel.LandingStretchX - 1f;
+            float squashY = 1f - _feel.LandingSquashY;
+            float reboundY = _feel.LandingReboundStretchY - 1f;
+            float decay = Mathf.Clamp(_feel.LandingBounceDecay, 0.05f, 0.95f);
+
+            // Size and length decay together, the way a real bounce does: each one is both smaller
+            // and quicker than the one before it.
+            float amount = ImpactOf(fallCells);
+            float length = 1f;
 
             Sequence land = DOTween.Sequence().SetTarget(view);
-            land.Append(view.transform.DOScale(squash, into).SetEase(Ease.OutQuad));
-            land.Append(view.transform.DOScale(Vector3.one, back).SetEase(_feel.LandingRecoverEase));
+
+            for (int bounce = Mathf.Max(1, _feel.LandingBounces); bounce > 0; bounce--)
+            {
+                Vector3 squashed = Vector3.Scale(
+                    view.RestScale,
+                    new Vector3(1f + stretchX * amount, 1f - squashY * amount, 1f));
+                Vector3 sprung = Vector3.Scale(
+                    view.RestScale,
+                    new Vector3(1f - reboundY * amount, 1f + reboundY * amount, 1f));
+
+                land.Append(view.Visual
+                    .DOScale(squashed, Duration(_feel.LandingSquashSeconds * length, speed))
+                    .SetEase(Ease.OutQuad));
+
+                land.Append(view.Visual
+                    .DOScale(sprung, Duration(_feel.LandingReboundSeconds * length, speed))
+                    .SetEase(Ease.OutQuad));
+
+                amount *= decay;
+                length *= decay;
+            }
+
+            land.Append(view.Visual
+                .DOScale(view.RestScale, Duration(_feel.LandingRecoverSeconds, speed))
+                .SetEase(_feel.LandingRecoverEase));
 
             Track(_squash, view.PieceId, land, () => ResetScale(view));
+        }
+
+        // A piece nudged down one cell has none of the momentum of one dropping in from above the
+        // board, and giving them the same landing is what makes a small collapse look mushy.
+        private float ImpactOf(int fallCells)
+        {
+            int full = Mathf.Max(1, _feel.LandingFullImpactCells);
+            float travelled = full > 1 ? Mathf.Clamp01((fallCells - 1) / (float)(full - 1)) : 1f;
+            return Mathf.Lerp(Mathf.Clamp01(_feel.LandingShortFallImpact), 1f, travelled);
         }
 
         private void Move(PieceView view, Vector3 to, float seconds, float speed, Ease ease)
@@ -272,7 +356,7 @@ namespace Code.Gameplay
         {
             if (view != null)
             {
-                view.transform.localScale = Vector3.one;
+                view.ResetVisual();
             }
         }
 
