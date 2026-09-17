@@ -26,7 +26,7 @@ namespace Code
         public void LoadMainMenu()
         {
             _gameState = GameState.MainMenu;
-            LoadScene(Constants.MainScene);
+            LoadScene(Scenes.Main);
         }
 
         // Which level config the next round runs on. It follows from the level being played, so the
@@ -48,7 +48,7 @@ namespace Code
         {
             SelectedDifficulty = difficulty;
             _gameState = GameState.Game;
-            LoadScene(Constants.GameScene);
+            LoadScene(Scenes.Game);
         }
 
         private static UserDataLoader Progress => MainContainer.Instance.Resolve<UserDataLoader>();

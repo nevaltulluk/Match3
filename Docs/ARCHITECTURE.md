@@ -50,6 +50,10 @@ class that mutates game state; everything else either decides timing or draws.
 Both engine-free assemblies enforce this with `"noEngineReferences": true` in their asmdef, so the
 separation is a build error rather than a convention.
 
+The Unity layer is split in two. `Code.Services` holds config, saves, lives, audio and the event
+bus; it references `UnityEngine` but nothing above it, which keeps it unit-testable. Everything
+that draws or is driven by a scene stays in `Assembly-CSharp` and is verified by playing the game.
+
 ## The two positions every piece has
 
 `PieceTracker` keeps a piece's **target** cell (where the board says it belongs) and its

@@ -15,6 +15,16 @@ namespace Code.Files
         bool TrySaveFile<T>(string path, T data);
     }
 
+    // The whole of the save file that a gameplay service needs: the data, and a way to flush it.
+    // UserDataLoader is the real implementation; naming the seam is what lets rules that happen to
+    // live on disk - lives regeneration, most of all - be tested without touching one.
+    public interface IUserDataStore
+    {
+        UserData UserData { get; }
+
+        bool Save();
+    }
+
     [System.Serializable]
     public class GameConfiguration
     {

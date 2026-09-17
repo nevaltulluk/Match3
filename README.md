@@ -28,6 +28,8 @@ runs in a couple of seconds and needs no play mode.
 `Match3.Core.Tests` covers board rules, matching, cascades, scoring, TNT and deadlock recovery.
 `Match3.Sim.Tests` covers playback timing and the input gate, and includes randomised soak tests
 that drive thousands of moves and assert the view never disagrees with the board.
+`Code.Services.Tests` covers lives regeneration and the config-to-rules mapping, using an injected
+clock and an in-memory save file so no test touches the real one.
 
 ## Layout
 
@@ -35,15 +37,20 @@ that drive thousands of moves and assert the view never disagrees with the board
 | --- | --- | --- |
 | `Assets/Code/Match3/Core` | `Match3.Core` | Game rules. No `UnityEngine` reference. |
 | `Assets/Code/Match3/Sim` | `Match3.Sim` | Playback timing and input legality. No `UnityEngine` reference. |
+| `Assets/Code/Services` | `Code.Services` | Config, saves, addressables, audio, lives, remote config, the event bus and the events that travel on it. |
 | `Assets/Code/Gameplay` | `Assembly-CSharp` | The round: controller, board view, input, animation. |
 | `Assets/Code/UI` | `Assembly-CSharp` | HUD, menu, level-end popups, loading bar. |
-| `Assets/Code/Services` | `Assembly-CSharp` | Config, saves, addressables, audio, lives, remote config. |
 | `Assets/Code/Containers` | `Assembly-CSharp` | Service registration, one container per scene scope. |
-| `Assets/Tests/EditMode` | `Match3.*.Tests` | The suite. |
+| `Assets/Tests/EditMode` | `*.Tests` | The suite. |
 
 Folders match namespaces, minus the `Assets/Code` and `Services` prefixes: `Assets/Code/UI/Hud`
 is `Code.UI`, `Assets/Code/Services/Lives` is `Code.Lives`. `Match3/` is reserved for the two
 assemblies that set a `rootNamespace` in their asmdef.
+
+The service layer is its own assembly so it can be tested. A test assembly cannot reference
+`Assembly-CSharp` - Unity does not allow an asmdef to depend on a predefined assembly - so anything
+worth a unit test has to live behind an asmdef of its own. That is the only reason the boundary is
+where it is, and it is why `Services/` may not reference anything outside itself.
 
 ## Architecture
 

@@ -1,7 +1,6 @@
 using System;
 using Code.Files;
 using Code.ServiceLocator;
-using UnityEngine;
 
 namespace Code.Lives
 {
@@ -13,7 +12,7 @@ namespace Code.Lives
         public const int MaxLives = 5;
         public static readonly TimeSpan RegenPerLife = TimeSpan.FromMinutes(5);
 
-        private readonly UserDataLoader _userData;
+        private readonly IUserDataStore _userData;
 
         // Injectable so the regeneration and spend rules can be exercised across a simulated gap
         // rather than by waiting five real minutes.
@@ -29,7 +28,7 @@ namespace Code.Lives
 
         public TimeSpan TimeUntilNextLife { get; private set; }
 
-        public LivesService(UserDataLoader userData, Func<DateTime> utcNow = null)
+        public LivesService(IUserDataStore userData, Func<DateTime> utcNow = null)
         {
             _userData = userData;
             _utcNow = utcNow ?? (() => DateTime.UtcNow);
@@ -83,7 +82,7 @@ namespace Code.Lives
                 dirty = true;
             }
 
-            int clamped = Mathf.Clamp(data.Lives, 0, MaxLives);
+            int clamped = Math.Min(MaxLives, Math.Max(0, data.Lives));
             if (clamped != data.Lives)
             {
                 data.Lives = clamped;

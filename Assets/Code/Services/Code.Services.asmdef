@@ -1,0 +1,23 @@
+{
+    "name": "Code.Services",
+    "rootNamespace": "Code",
+    "references": [
+        "Match3.Core",
+        "Match3.Sim",
+        "Unity.Addressables",
+        "Unity.ResourceManager",
+        "Unity.Services.Authentication",
+        "Unity.Services.Core",
+        "Unity.Services.RemoteConfig",
+        "UnityEngine.UI"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

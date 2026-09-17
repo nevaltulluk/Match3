@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace Code.Files
 {
-    public class UserDataLoader : IService
+    public class UserDataLoader : IService, IUserDataStore
     {
         private readonly FileManager _fileManager;
 
@@ -16,7 +16,7 @@ namespace Code.Files
         public UserDataLoader(FileManager fileManager)
         {
             _fileManager = fileManager;
-            string path = Constants.GetWritablePath(Constants.UserDataFileName);
+            string path = StoragePaths.GetWritablePath(StoragePaths.UserDataFileName);
 
             if (_fileManager.TryLoad(FileType.JSON, path, out UserData data))
             {
@@ -104,7 +104,7 @@ namespace Code.Files
 
         public bool Save()
         {
-            string path = Constants.GetWritablePath(Constants.UserDataFileName);
+            string path = StoragePaths.GetWritablePath(StoragePaths.UserDataFileName);
             return _fileManager.TryWrite(FileType.JSON, path, UserData);
         }
     }

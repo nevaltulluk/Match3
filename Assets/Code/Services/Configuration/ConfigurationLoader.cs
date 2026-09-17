@@ -10,6 +10,9 @@ namespace Code.Configuration
 {
     public class ConfigurationLoader : IService
     {
+        // The Addressables key the config JSON is published under.
+        private const string ConfigAddress = "GameConfig";
+
         private readonly AddressableAssetLoader _addressables;
 
         public ConfigurationLoader(AddressableAssetLoader addressables)
@@ -32,7 +35,7 @@ namespace Code.Configuration
         // network takes. AppBootstrap awaits this instead.
         public async Task InitializeAsync()
         {
-            TextAsset textAsset = await _addressables.LoadAssetAsync<TextAsset>(Constants.ConfigAddress);
+            TextAsset textAsset = await _addressables.LoadAssetAsync<TextAsset>(ConfigAddress);
 
             if (textAsset != null)
             {

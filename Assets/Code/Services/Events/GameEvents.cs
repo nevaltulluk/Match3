@@ -1,7 +1,7 @@
 ﻿using System.Collections.Generic;
 using Match3.Core;
 
-namespace Code
+namespace Code.Events
 {
     // Carries the whole objective rather than a round length, so the HUD configures itself - clock or
     // move counter, target or best score to beat - from one message instead of four.
