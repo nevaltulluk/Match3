@@ -1,4 +1,5 @@
 using Code.Containers;
+using Code.Lives;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -16,16 +17,21 @@ namespace Code.UI
         private const string NoTimeHeader = "NO TIME!";
         private const string NoMovesHeader = "NO MOVES!";
         private const string TargetFormat = "{0:n0} / {1:n0}";
+        private const string NextLifeFormat = "Next life in {0}";
 
         [SerializeField] private TMP_Text _headerText;
 
         [Tooltip("Optional. The score reached against the target that was missed.")]
         [SerializeField] private TMP_Text _targetText;
 
+        [Tooltip("Optional. Why Retry is unavailable, and how long until it is not. Shown only at zero lives.")]
+        [SerializeField] private TMP_Text _noLivesText;
+
         [SerializeField] private Button _retryButton;
         [SerializeField] private Button _backToMainMenuButton;
 
         private GameLoader _loader;
+        private LivesService _lives;
 
         private void Start()
         {
@@ -38,9 +44,39 @@ namespace Code.UI
             }
 
             _loader = MainContainer.Instance.Resolve<GameLoader>();
+            _lives = MainContainer.Instance.Resolve<LivesService>();
 
             _retryButton.onClick.AddListener(OnRetryClicked);
             _backToMainMenuButton.onClick.AddListener(OnBackToMainMenuClicked);
+        }
+
+        // The life spent on this loss may have been the last one, and the only thing that gives it
+        // back is the wall clock, so the state is polled while the popup is up. A dead Retry button
+        // with no explanation reads as a bug, hence the countdown beside it.
+        private void Update()
+        {
+            if (_lives == null)
+            {
+                return;
+            }
+
+            _lives.Refresh();
+            bool canRetry = _lives.HasLife;
+
+            if (_retryButton != null)
+            {
+                _retryButton.interactable = canRetry;
+            }
+
+            if (_noLivesText != null)
+            {
+                _noLivesText.gameObject.SetActive(!canRetry);
+
+                if (!canRetry)
+                {
+                    _noLivesText.text = string.Format(NextLifeFormat, LivesText.Countdown(_lives.TimeUntilNextLife));
+                }
+            }
         }
 
         private void OnDestroy()
@@ -73,8 +109,17 @@ namespace Code.UI
 
         public void Hide() => gameObject.SetActive(false);
 
-        // A retry replays the level that was lost, so progress is left where it is.
-        private void OnRetryClicked() => _loader.LoadCurrentLevel();
+        // A retry replays the level that was lost, so progress is left where it is. It costs nothing
+        // here: the life was taken when the round was lost, and this is what that life buys.
+        private void OnRetryClicked()
+        {
+            if (_lives != null && !_lives.HasLife)
+            {
+                return;
+            }
+
+            _loader.LoadCurrentLevel();
+        }
 
         private void OnBackToMainMenuClicked() => _loader.LoadMainMenu();
     }

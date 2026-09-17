@@ -9,8 +9,6 @@ namespace Code.UI
     // reads LivesService, so play, fail, and the rest of the HUD stay unaware of lives.
     public sealed class LifeHudView : MonoBehaviour
     {
-        private const string FullLabel = "Full";
-
         [SerializeField] private TMP_Text _livesText;
         [SerializeField] private TMP_Text _timerText;
 
@@ -95,14 +93,7 @@ namespace Code.UI
 
             _shownFull = isFull;
             _shownTimerSeconds = timerSeconds;
-            _timerText.text = isFull ? FullLabel : FormatTimer(timerSeconds);
-        }
-
-        private static string FormatTimer(int totalSeconds)
-        {
-            int minutes = totalSeconds / 60;
-            int seconds = totalSeconds % 60;
-            return $"{minutes}:{seconds:D2}";
+            _timerText.text = isFull ? LivesText.Full : LivesText.Countdown(_lives.TimeUntilNextLife);
         }
     }
 }

@@ -2,6 +2,7 @@ using System.Collections;
 using Code.Containers;
 using Code.Events;
 using Code.Files;
+using Code.Lives;
 using Code.RemoteConfig;
 using UnityEngine;
 
@@ -28,6 +29,7 @@ namespace Code.UI
 
         private EventBus _bus;
         private UserDataLoader _userData;
+        private LivesService _lives;
         private GameEndPopupVariant _variant;
 
         private void Awake()
@@ -40,6 +42,7 @@ namespace Code.UI
 
             _bus = MainContainer.Instance.Resolve<EventBus>();
             _userData = MainContainer.Instance.Resolve<UserDataLoader>();
+            _lives = MainContainer.Instance.Resolve<LivesService>();
 
             // Fetched once at boot and held stable for the session, so there is no async work here and
             // a failed or slow fetch has already fallen back to A.
@@ -77,6 +80,10 @@ namespace Code.UI
             else
             {
                 _userData.RegisterFailedAttempt();
+
+                // Losing costs a life; winning costs nothing. Spent here rather than on entry so a
+                // player who quits mid-round is not charged for a level they never finished.
+                _lives.TrySpend();
             }
 
             StartCoroutine(ShowAfterDelay(summary, ended.Cleared));

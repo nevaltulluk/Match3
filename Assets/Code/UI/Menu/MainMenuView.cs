@@ -1,4 +1,5 @@
 using Code.Containers;
+using Code.Lives;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -12,6 +13,7 @@ namespace Code.UI
         [SerializeField] private Button _playButton;
 
         private GameLoader _loader;
+        private LivesService _lives;
 
         private void Start()
         {
@@ -24,6 +26,7 @@ namespace Code.UI
             }
 
             _loader = MainContainer.Instance.Resolve<GameLoader>();
+            _lives = MainContainer.Instance.Resolve<LivesService>();
             _playButton.onClick.AddListener(OnPlayClicked);
         }
 
@@ -35,6 +38,29 @@ namespace Code.UI
             }
         }
 
-        private void OnPlayClicked() => _loader.LoadCurrentLevel();
+        // Polled rather than driven by an event, because the thing that makes Play live again is the
+        // wall clock reaching the next life - the same thing LifeHudView beside it is already polling.
+        private void Update()
+        {
+            if (_lives == null || _playButton == null)
+            {
+                return;
+            }
+
+            _lives.Refresh();
+            _playButton.interactable = _lives.HasLife;
+        }
+
+        private void OnPlayClicked()
+        {
+            // The button is already dimmed at zero, so this only catches the life running out between
+            // the frame that enabled it and the frame the click landed on.
+            if (!_lives.HasLife)
+            {
+                return;
+            }
+
+            _loader.LoadCurrentLevel();
+        }
     }
 }
