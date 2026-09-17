@@ -106,3 +106,8 @@ InitTestScene*.unity*
 
 # Auto-generated cache in Assets folder
 /[Aa]ssets/[Ss]ceneDependencyCache*
+
+# Save data written by the editor build. StoragePaths puts it under Assets so it can be
+# inspected while tuning; it is one developer's progress, not project content.
+/[Aa]ssets/[Uu]ser[Dd]ata/
+/[Aa]ssets/[Uu]ser[Dd]ata.meta
