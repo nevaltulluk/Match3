@@ -28,7 +28,8 @@ namespace Code.Gameplay
 
         [SerializeField] private BoardView _view;
 
-        [Tooltip("Ships at 1, which makes Draining reject every input and reproduces the classic Idle gate.")]
+        [Tooltip("How many cascades may be in flight at once. Ships at 1, which makes InputGate refuse " +
+                 "every cell while one is draining - the classic single-chain game.")]
         [SerializeField] private int _maxActiveChains = 1;
 
         [Tooltip("Overrides the level's seed for every level. 0 leaves it to the level. Debug knob.")]
@@ -61,9 +62,23 @@ namespace Code.Gameplay
 
         public State CurrentState => _state;
 
-        // Input asks before it bothers resolving a gesture. The gate is still the authority on a
-        // specific pair of cells; this only says whether the game is listening at all.
-        public bool AcceptsInput => _sim != null && _state == State.Idle && !_session.Ended;
+        // Whether the game is listening at all. Deliberately not a check for State.Idle: that made
+        // the state machine the authority and left InputGate - which answers per cell, and is what
+        // MaxActiveChains switches on - unreachable. The three states excluded here are the ones
+        // where the gate cannot give a meaningful answer.
+        //
+        // Swapping is the trap. Between OnSwapRequested accepting a move and TickState calling
+        // BeginChain there is no chain yet, so the gate's activeChains check would pass and a second
+        // swap elsewhere on the board would overwrite _pendingSteps.
+        //
+        // At the shipped cap of 1 this behaves as before everywhere except Reverting, which holds no
+        // chain: the player can now act during the rejection shake instead of waiting it out.
+        public bool AcceptsInput =>
+            _sim != null
+            && !_session.Ended
+            && _state != State.Intro
+            && _state != State.GameOver
+            && _state != State.Swapping;
 
         public float CellSize => _view.CellSize;
 
@@ -339,11 +354,12 @@ namespace Code.Gameplay
                 return;
             }
 
-            // A dead board cannot accept anything, so rejection feedback here would just teach the
-            // player to keep trying. The shuffle that follows a drain closes that window.
+            // Not "no", but "not yet": a cell still settling, or a cascade already holding the chain
+            // cap. Shaking here would be feedback for a move the player never got to make, and it
+            // would enter Reverting from Draining and strand the cascade. Dropped silently instead -
+            // BoardInput holds the gesture and retries it the moment the cells settle.
             if (!_sim.CanSwap(_board, request.From, request.To))
             {
-                Reject(request);
                 return;
             }
 
@@ -355,6 +371,9 @@ namespace Code.Gameplay
                 _random,
                 resolveDeadlock: false);
 
+            // The one genuine rejection: two settled pieces the player was allowed to move, whose
+            // swap makes no match. Only reachable with no chain in flight, so entering Reverting
+            // from here can never interrupt a cascade.
             if (!outcome.Valid)
             {
                 Reject(request);
@@ -520,6 +539,14 @@ namespace Code.Gameplay
 
         private void Enter(State state)
         {
+            // Reverting can now be left before the shake finishes, because input is accepted during
+            // it. The tween itself is killed by whatever moves the piece next; this just drops the
+            // references so nothing holds a view that is about to go back in the pool.
+            if (_state == State.Reverting && state != State.Reverting)
+            {
+                _reverting.Clear();
+            }
+
             _state = state;
             _stateElapsed = 0f;
         }

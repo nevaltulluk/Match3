@@ -138,7 +138,7 @@ namespace Match3.Sim.Tests
             Match3Rules rules = SimBoards.Rules(board);
             MatchSim sim = SimHarness.Over(board);
 
-            Assert.AreEqual(1, sim.MaxActiveChains, "this phase ships single-chain");
+            Assert.AreEqual(1, sim.MaxActiveChains, "the shipped cap");
             Assert.IsTrue(sim.CanSwap(board, SimBoards.FourMatchFrom, SimBoards.FourMatchTo));
 
             SwapOutcome outcome = SwapResolver.TrySwap(
@@ -162,6 +162,65 @@ namespace Match3.Sim.Tests
             Assert.IsTrue(sim.IsIdle);
             Assert.IsTrue(sim.AgreesWith(board), SimHarness.Describe(sim));
             Assert.IsTrue(sim.CanSwap(board, new GridPos(3, 0), new GridPos(4, 0)));
+        }
+
+        // Match3Game no longer short-circuits on State.Idle, so the refusal during a cascade has to
+        // come from the gate rather than from the state machine. The distinction matters: a cell
+        // that has settled is refused only because the cap is met, and raising the cap is then the
+        // single switch that turns concurrent input on.
+        [Test]
+        public void DrainingIsRefusedByTheCapRatherThanByTheCellsBeingUnstable()
+        {
+            Board board = SimBoards.FourMatch();
+            Match3Rules rules = SimBoards.Rules(board);
+            MatchSim sim = SimHarness.Over(board);
+
+            SwapOutcome outcome = SwapResolver.TrySwap(
+                board,
+                SimBoards.FourMatchFrom,
+                SimBoards.FourMatchTo,
+                rules,
+                new SeededRandom(7),
+                resolveDeadlock: false);
+
+            Assert.IsTrue(outcome.Valid);
+            sim.BeginChain(outcome.Steps, SimBoards.FourMatchFrom, SimBoards.FourMatchTo);
+
+            GridPos a = new GridPos(3, 0);
+            GridPos b = new GridPos(4, 0);
+
+            Assert.AreEqual(1, sim.ChainCount, "one cascade in flight");
+            Assert.IsTrue(sim.Gate.IsCellStable(board, a), "the cells themselves have not moved");
+            Assert.IsTrue(sim.Gate.IsCellStable(board, b));
+            Assert.IsFalse(sim.CanSwap(board, a, b), "so the cap is the only thing refusing it");
+            Assert.IsTrue(sim.Gate.CanSwap(board, a, b, 0), "and with no chain in flight it would pass");
+        }
+
+        [Test]
+        public void RaisingTheCapIsTheOnlySwitchConcurrentInputNeeds()
+        {
+            Board board = SimBoards.FourMatch();
+            Match3Rules rules = SimBoards.Rules(board);
+            MatchSim sim = SimHarness.Over(board);
+
+            SwapOutcome outcome = SwapResolver.TrySwap(
+                board,
+                SimBoards.FourMatchFrom,
+                SimBoards.FourMatchTo,
+                rules,
+                new SeededRandom(7),
+                resolveDeadlock: false);
+
+            sim.BeginChain(outcome.Steps, SimBoards.FourMatchFrom, SimBoards.FourMatchTo);
+
+            GridPos a = new GridPos(3, 0);
+            GridPos b = new GridPos(4, 0);
+
+            Assert.IsFalse(sim.CanSwap(board, a, b));
+
+            sim.MaxActiveChains = 2;
+
+            Assert.IsTrue(sim.CanSwap(board, a, b), "a second move lands mid-cascade");
         }
     }
 }
