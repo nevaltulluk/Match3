@@ -9,9 +9,9 @@ namespace Code.Audio
     // The only object in the game that plays a sound. Callers name a SoundId and the bank decides
     // which clip that is, which keeps clip references out of gameplay and UI code entirely.
     //
-    // It also wires the two cues that no single class owns: a click on any button anywhere, and a
-    // swap. Both are board-wide facts rather than one screen's business, and a component per button
-    // would mean every new prefab has to remember to opt in.
+    // It also wires the cues that no single class owns: a click on any button anywhere, a swap, and
+    // a tier of pieces clearing. All are board-wide facts rather than one screen's business, and a
+    // component per button would mean every new prefab has to remember to opt in.
     [DisallowMultipleComponent]
     public sealed class AudioManager : MonoBehaviour, IService
     {
@@ -48,6 +48,7 @@ namespace Code.Audio
             }
 
             _bus.Subscribe<SwapRequested>(OnSwapRequested);
+            _bus.Subscribe<MatchCleared>(OnMatchCleared);
 
             SceneManager.sceneLoaded += OnSceneLoaded;
             HookButtons();
@@ -59,6 +60,7 @@ namespace Code.Audio
         {
             SceneManager.sceneLoaded -= OnSceneLoaded;
             _bus?.Unsubscribe<SwapRequested>(OnSwapRequested);
+            _bus?.Unsubscribe<MatchCleared>(OnMatchCleared);
         }
 
         public void Play(SoundId id)
@@ -97,5 +99,11 @@ namespace Code.Audio
         // Fired by input for the swaps that stick and the ones the board turns down alike, which is
         // the right line for a sound: both are two pieces moving under the finger.
         private void OnSwapRequested(SwapRequested request) => Play(SoundId.Swap);
+
+        // One per tier, so the first clear off a swap and every cascade behind it are the same cue -
+        // the player hears the chain continuing without the sound having to know what started it. A
+        // tier merges every group that clears at once, which is also how the chain reads on screen:
+        // two rows going at the same instant are one pop, not two on top of each other.
+        private void OnMatchCleared(MatchCleared cleared) => Play(SoundId.Match);
     }
 }

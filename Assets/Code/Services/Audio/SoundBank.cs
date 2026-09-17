@@ -9,7 +9,8 @@ namespace Code.Audio
     {
         None = 0,
         ButtonClick = 1,
-        Swap = 2
+        Swap = 2,
+        Match = 3
     }
 
     [Serializable]

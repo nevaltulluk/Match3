@@ -20,6 +20,11 @@ MonoBehaviour:
     PitchJitter: 0.04
   - Id: 2
     Clips:
+    - {fileID: 8300000, guid: cd91455dd13d36c4e9efce907ad3ae78, type: 3}
+    Volume: 0.6
+    PitchJitter: 0.06
+  - Id: 3
+    Clips:
     - {fileID: 8300000, guid: d6db77522600b2b4db74f8240410ab9d, type: 3}
     Volume: 0.6
     PitchJitter: 0.06
