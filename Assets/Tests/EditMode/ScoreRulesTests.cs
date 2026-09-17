@@ -53,5 +53,30 @@ namespace Match3.Core.Tests
             Assert.AreEqual(50, ScoreRules.LengthBonus(5, rules));
             Assert.AreEqual(50, ScoreRules.LengthBonus(6, rules), "Anything past five stays at the top bonus.");
         }
+
+        // Deliberately not the shipped 20 and 50: both bonuses reach Match3Rules from GameConfig.json,
+        // so a constant baked in here would pass every other case in this fixture and still make them
+        // untunable.
+        [Test]
+        public void LengthBonusesComeFromTheRulesRatherThanConstants()
+        {
+            Match3Rules rules = Rules();
+            rules.LongMatchBonus = 7;
+            rules.HugeMatchBonus = 13;
+
+            Assert.AreEqual(7, ScoreRules.LengthBonus(4, rules));
+            Assert.AreEqual(13, ScoreRules.LengthBonus(5, rules));
+        }
+
+        [Test]
+        public void ZeroedLengthBonusesTurnTheRewardOff()
+        {
+            Match3Rules rules = Rules();
+            rules.LongMatchBonus = 0;
+            rules.HugeMatchBonus = 0;
+
+            Assert.AreEqual(0, ScoreRules.LengthBonus(4, rules));
+            Assert.AreEqual(0, ScoreRules.LengthBonus(7, rules));
+        }
     }
 }

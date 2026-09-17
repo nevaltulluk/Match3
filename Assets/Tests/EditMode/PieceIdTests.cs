@@ -7,14 +7,27 @@ namespace Match3.Core.Tests
     public class PieceIdTests
     {
         [Test]
-        public void EqualityIgnoresId()
+        public void EqualityIncludesId()
         {
             Piece left = new Piece(1, 3);
             Piece right = new Piece(99, 3);
 
-            Assert.AreEqual(left, right);
-            Assert.AreEqual(left.GetHashCode(), right.GetHashCode());
+            Assert.AreNotEqual(left, right, "Two reds in two cells are two different pieces.");
+            Assert.IsTrue(left != right);
+            Assert.AreEqual(left, new Piece(1, 3));
+            Assert.AreEqual(left.GetHashCode(), new Piece(1, 3).GetHashCode());
             Assert.AreNotEqual(new Piece(1, 3, PieceType.Tnt), new Piece(1, 3));
+        }
+
+        [Test]
+        public void SameKindComparesColourAndTypeOnly()
+        {
+            Piece left = new Piece(1, 3);
+            Piece right = new Piece(99, 3);
+
+            Assert.IsTrue(left.SameKind(right), "Matching is a question about colour, not identity.");
+            Assert.IsFalse(left.SameKind(new Piece(1, 3, PieceType.Tnt)));
+            Assert.IsFalse(left.SameKind(new Piece(1, 4)));
         }
 
         [Test]

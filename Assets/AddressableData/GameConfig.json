@@ -28,6 +28,8 @@
     "RoundSeconds": 60.0,
     "PointsPerPiece": 10,
     "CascadeBonus": 0.5,
+    "LongMatchBonus": 20,
+    "HugeMatchBonus": 50,
     "SpecialMatchLength": 4,
     "SwapSeconds": 0.154,
     "SwapLeadSeconds": 0.044,

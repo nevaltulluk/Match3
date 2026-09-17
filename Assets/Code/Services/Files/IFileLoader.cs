@@ -39,6 +39,8 @@ namespace Code.Files
         public float RoundSeconds;
         public int PointsPerPiece;
         public float CascadeBonus;
+        public int LongMatchBonus;
+        public int HugeMatchBonus;
         public int SpecialMatchLength;
         public float SwapSeconds;
         public float SwapLeadSeconds;
@@ -60,6 +62,8 @@ namespace Code.Files
                 RoundSeconds = 60f,
                 PointsPerPiece = 10,
                 CascadeBonus = 0.5f,
+                LongMatchBonus = 20,
+                HugeMatchBonus = 50,
                 SpecialMatchLength = 4,
                 SwapSeconds = 0.154f,
                 SwapLeadSeconds = 0.044f,
@@ -82,6 +86,8 @@ namespace Code.Files
                    && RoundSeconds > 0f
                    && PointsPerPiece > 0
                    && CascadeBonus >= 0f
+                   && LongMatchBonus >= 0
+                   && HugeMatchBonus >= 0
                    && SwapSeconds > 0f
                    && SwapLeadSeconds >= 0f
                    && FallSecondsPerCell > 0f
@@ -102,7 +108,9 @@ namespace Code.Files
                 MinMatch = MinMatch,
                 SpecialMatchLength = SpecialMatchLength,
                 PointsPerPiece = PointsPerPiece,
-                CascadeBonus = CascadeBonus
+                CascadeBonus = CascadeBonus,
+                LongMatchBonus = LongMatchBonus,
+                HugeMatchBonus = HugeMatchBonus
             };
         }
 
@@ -125,6 +133,7 @@ namespace Code.Files
         {
             return $"Grid: {GridWidth}x{GridHeight}, ColorCount: {ColorCount}, MinMatch: {MinMatch}, " +
                    $"RoundSeconds: {RoundSeconds}, PointsPerPiece: {PointsPerPiece}, CascadeBonus: {CascadeBonus}, " +
+                   $"LongMatchBonus: {LongMatchBonus}, HugeMatchBonus: {HugeMatchBonus}, " +
                    $"SpecialMatchLength: {SpecialMatchLength}";
         }
     }
