@@ -50,10 +50,10 @@ Remaining, and they need the editor open rather than more code:
 
 ## P1 - loose ends that read as unfinished work
 
-- [ ] `LivesService` and `LifeHudView` draw a lives strip that nothing ever spends - `LoadCurrentLevel` does not consume a life. Either wire it up or cut it; a half-feature costs more in review than a missing one.
+- [x] `LivesService` and `LifeHudView` draw a lives strip that nothing ever spends - `LoadCurrentLevel` does not consume a life. Either wire it up or cut it; a half-feature costs more in review than a missing one. Wired: a life is spent on a failed level, and Play and Retry are blocked at zero.
 - [ ] `LevelConfig` in `IFileLoader.cs` (`GameButtons`, `PointsEachStep`, `RepeatMode`, `GameSpeed`) is vestigial template data nothing reads. Delete it or use it.
 - [ ] Level slots in the menu are drawn but not selectable. Fine as a decision, but it needs to be a stated one.
-- [ ] Delete `Assets/Editor/GameSceneBuilder.cs` once the wired scene is committed. It was scaffolding for building the HUD hierarchy, not a tool the game needs.
+- [x] Delete `Assets/Editor/GameSceneBuilder.cs` once the wired scene is committed. It was scaffolding for building the HUD hierarchy, not a tool the game needs.
 - [x] `GameContainer`'s A/B popup `TODO` is now satisfied by `LevelEndController`
 - [x] `Match3Game.OnDrained` decides the round before the deadlock shuffle, so a round that ends on a dead board no longer plays a shuffle over a finished level
 
