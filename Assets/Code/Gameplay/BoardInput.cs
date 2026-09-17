@@ -23,6 +23,18 @@ namespace Code.Gameplay
 
         [SerializeField] private Color _selectedTint = new Color(0.75f, 0.75f, 0.75f, 1f);
 
+        [Tooltip("How long a completed gesture is held while the board refuses it. Long enough that " +
+                 "a swipe made a few frames early still fires, short enough not to act on a stale one.")]
+        [SerializeField] private float _bufferSeconds = 0.18f;
+
+        private enum Buffered
+        {
+            None = 0,
+            Swap = 1,
+            Drag = 2,
+            Detonate = 3
+        }
+
         private EventBus _bus;
         private Match3Game _game;
 
@@ -34,6 +46,14 @@ namespace Code.Gameplay
         private int _heldId = Piece.NoId;
         private Vector2 _pressPoint;
         private bool _dragFired;
+
+        // The pending gesture, held by piece id for the same reason selection is: cells go stale the
+        // moment gravity moves a piece, and the whole point of the buffer is to survive exactly that.
+        private Buffered _buffered;
+        private int _bufferedFromId;
+        private int _bufferedToId;
+        private Vector2 _bufferedTravel;
+        private float _bufferedUntil;
 
         private void Start()
         {
@@ -59,12 +79,18 @@ namespace Code.Gameplay
                 return;
             }
 
+            // Genuine invalidation only: the round is over, or the board is not on screen to be
+            // touched. This used to fire on every frame the game was not Idle, which wiped the
+            // gesture in progress sixty times a second through every cascade.
             if (!_game.AcceptsInput)
             {
-                // A shuffle, or any other state change, invalidates a gesture in progress.
                 Cancel();
                 return;
             }
+
+            // Before the pointer, so a gesture that was a few frames early goes in the moment the
+            // cells it names settle, ahead of anything the player is doing now.
+            TryReplayBuffer();
 
             if (!TryReadPointer(out Vector2 screen, out bool pressedThisFrame, out bool held, out bool releasedThisFrame))
             {
@@ -115,16 +141,20 @@ namespace Code.Gameplay
             // Gravity from another chain can claim the held piece mid-drag. The rule is to let it
             // fire: the sprite snaps down to its new cell and the gesture continues from there,
             // which is far less surprising than a drag that silently does nothing.
-            if (!TryCellOf(_heldId, out GridPos from))
+            if (!TryCellOf(_heldId, out GridPos _))
             {
                 Cancel();
                 return;
             }
 
+            int draggedId = _heldId;
             _dragFired = true;
             ClearFollow(_heldId);
+
+            // Dropped before the move may have fired. Leaving a piece highlighted for a swap that is
+            // still only buffered - and may yet expire - shows the player a selection they do not have.
             ClearSelection();
-            Request(from, Neighbour(from, travel));
+            RequestDrag(draggedId, travel);
         }
 
         private void OnRelease(Vector2 screen)
@@ -152,7 +182,7 @@ namespace Code.Gameplay
                 if (_selectedId == tappedId && _game.IsTntAt(tapped))
                 {
                     ClearSelection();
-                    _bus.Fire(new DetonateRequested(tapped));
+                    RequestDetonate(tappedId);
                     return;
                 }
 
@@ -168,15 +198,137 @@ namespace Code.Gameplay
                 return;
             }
 
-            GridPos from = selectedCell;
+            int fromId = _selectedId;
             ClearSelection();
-            Request(from, tapped);
+            RequestSwap(fromId, tappedId);
         }
 
         // A command with no return value, so the bus is the right channel: the same SwapRequested
         // can come from a tap-tap, a drag, or a test. Hit-testing cannot go on the bus - it has
         // to answer this frame with a piece id, and EventBus is fire-and-forget.
-        private void Request(GridPos from, GridPos to) => _bus.Fire(new SwapRequested(from, to));
+        //
+        // Every completed gesture goes through the buffer, including the ones the board can take
+        // immediately: the replay attempt below fires those on the same frame, so there is one path
+        // rather than a fast one and a slow one that can disagree.
+        private void RequestSwap(int fromId, int toId)
+        {
+            Hold(Buffered.Swap, fromId, toId, Vector2.zero);
+        }
+
+        // A drag remembers its direction rather than its destination cell. The target is derived
+        // from Neighbour(from, travel), and by replay time that cell may hold a different piece -
+        // the direction is the part of the gesture that survives gravity.
+        private void RequestDrag(int fromId, Vector2 travel)
+        {
+            Hold(Buffered.Drag, fromId, Piece.NoId, travel);
+        }
+
+        private void RequestDetonate(int pieceId)
+        {
+            Hold(Buffered.Detonate, pieceId, Piece.NoId, Vector2.zero);
+        }
+
+        private void Hold(Buffered kind, int fromId, int toId, Vector2 travel)
+        {
+            _buffered = kind;
+            _bufferedFromId = fromId;
+            _bufferedToId = toId;
+            _bufferedTravel = travel;
+            _bufferedUntil = Time.time + _bufferSeconds;
+
+            TryReplayBuffer();
+        }
+
+        // Runs every frame until the gesture fires, expires, or stops being possible. Resolving ids
+        // to cells each attempt is what lets a buffered move follow its pieces down the board.
+        private void TryReplayBuffer()
+        {
+            if (_buffered == Buffered.None)
+            {
+                return;
+            }
+
+            if (Time.time > _bufferedUntil)
+            {
+                _buffered = Buffered.None;
+                return;
+            }
+
+            switch (_buffered)
+            {
+                case Buffered.Swap:
+                    ReplaySwap();
+                    break;
+
+                case Buffered.Drag:
+                    ReplayDrag();
+                    break;
+
+                case Buffered.Detonate:
+                    ReplayDetonate();
+                    break;
+            }
+        }
+
+        private void ReplaySwap()
+        {
+            // A piece that is gone was cleared by a cascade, so the move the player asked for no
+            // longer exists. Same for a pair that is no longer neighbours.
+            if (!TryCellOf(_bufferedFromId, out GridPos from) || !TryCellOf(_bufferedToId, out GridPos to))
+            {
+                _buffered = Buffered.None;
+                return;
+            }
+
+            if (!Board.IsAdjacent(from, to))
+            {
+                _buffered = Buffered.None;
+                return;
+            }
+
+            Fire(from, to);
+        }
+
+        private void ReplayDrag()
+        {
+            if (!TryCellOf(_bufferedFromId, out GridPos from))
+            {
+                _buffered = Buffered.None;
+                return;
+            }
+
+            Fire(from, Neighbour(from, _bufferedTravel));
+        }
+
+        private void ReplayDetonate()
+        {
+            if (!TryCellOf(_bufferedFromId, out GridPos cell))
+            {
+                _buffered = Buffered.None;
+                return;
+            }
+
+            if (!_game.CanDetonateNow(cell))
+            {
+                return;
+            }
+
+            _buffered = Buffered.None;
+            _bus.Fire(new DetonateRequested(cell));
+        }
+
+        // Asked before firing rather than fired and hoped for: the bus is one-way, so this is the
+        // only way to know whether to keep holding the gesture or let it go.
+        private void Fire(GridPos from, GridPos to)
+        {
+            if (!_game.CanSwapNow(from, to))
+            {
+                return;
+            }
+
+            _buffered = Buffered.None;
+            _bus.Fire(new SwapRequested(from, to));
+        }
 
         private void Select(int pieceId)
         {
@@ -195,11 +347,15 @@ namespace Code.Gameplay
             _selectedId = Piece.NoId;
         }
 
+        // Only for the cases where the gesture can no longer mean anything - the round ending, the
+        // held piece being cleared out from under a drag. A board that is merely busy is not one of
+        // them; that is what the buffer is for.
         private void Cancel()
         {
             ClearFollow(_heldId);
             _heldId = Piece.NoId;
             _dragFired = false;
+            _buffered = Buffered.None;
             ClearSelection();
         }
 

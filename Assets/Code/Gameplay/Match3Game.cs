@@ -62,23 +62,31 @@ namespace Code.Gameplay
 
         public State CurrentState => _state;
 
-        // Whether the game is listening at all. Deliberately not a check for State.Idle: that made
-        // the state machine the authority and left InputGate - which answers per cell, and is what
-        // MaxActiveChains switches on - unreachable. The three states excluded here are the ones
-        // where the gate cannot give a meaningful answer.
+        // Whether there is a round to interact with at all. Deliberately not a check for State.Idle:
+        // that made the state machine the authority and left InputGate - which answers per cell, and
+        // is what MaxActiveChains switches on - unreachable. This only excludes the states where
+        // there is nothing on the board to touch.
         //
-        // Swapping is the trap. Between OnSwapRequested accepting a move and TickState calling
-        // BeginChain there is no chain yet, so the gate's activeChains check would pass and a second
-        // swap elsewhere on the board would overwrite _pendingSteps.
-        //
-        // At the shipped cap of 1 this behaves as before everywhere except Reverting, which holds no
-        // chain: the player can now act during the rejection shake instead of waiting it out.
+        // It is the coarse guard, and it is what input uses to decide whether to keep reading
+        // gestures. Whether a particular move can happen this frame is CanSwapNow's question.
         public bool AcceptsInput =>
             _sim != null
             && !_session.Ended
             && _state != State.Intro
-            && _state != State.GameOver
-            && _state != State.Swapping;
+            && _state != State.GameOver;
+
+        // The gate plus the one thing the gate cannot see. Between OnSwapRequested accepting a move
+        // and TickState calling BeginChain there is no chain yet, so the gate's activeChains check
+        // would pass and a second swap elsewhere on the board would overwrite _pendingSteps.
+        //
+        // At the shipped cap of 1 this answers as the old State.Idle check did everywhere except
+        // Reverting, which holds no chain: the player can now act during the rejection shake instead
+        // of waiting it out.
+        public bool CanSwapNow(GridPos from, GridPos to) =>
+            AcceptsInput && _state != State.Swapping && _sim.CanSwap(_board, from, to);
+
+        public bool CanDetonateNow(GridPos cell) =>
+            AcceptsInput && _state != State.Swapping && _sim.CanDetonate(_board, cell);
 
         public float CellSize => _view.CellSize;
 
@@ -349,16 +357,11 @@ namespace Code.Gameplay
 
         private void OnSwapRequested(SwapRequested request)
         {
-            if (!AcceptsInput)
-            {
-                return;
-            }
-
             // Not "no", but "not yet": a cell still settling, or a cascade already holding the chain
             // cap. Shaking here would be feedback for a move the player never got to make, and it
             // would enter Reverting from Draining and strand the cascade. Dropped silently instead -
             // BoardInput holds the gesture and retries it the moment the cells settle.
-            if (!_sim.CanSwap(_board, request.From, request.To))
+            if (!CanSwapNow(request.From, request.To))
             {
                 return;
             }
@@ -409,7 +412,7 @@ namespace Code.Gameplay
             // No rejection feedback here. The only way this fails is a cell that stopped being a
             // settled TNT between the tap and this call, and a shake on a piece the player is no
             // longer looking at teaches them nothing.
-            if (!AcceptsInput || !_sim.CanDetonate(_board, request.Cell))
+            if (!CanDetonateNow(request.Cell))
             {
                 return;
             }
