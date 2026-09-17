@@ -38,5 +38,17 @@ namespace Code.Containers
             audio.Initialize(Resolve<EventBus>(), ResolveAsset<SoundBank>());
             Register(audio);
         }
+
+        // Cleared the same way the scene-scoped containers clear theirs. The Instance == this guard
+        // is what makes this safe for the duplicate above, which is destroyed before it ever claims
+        // the field - and with domain reload off, a static left pointing at a destroyed container is
+        // exactly the stale reference every Resolve would then fail on.
+        private void OnDestroy()
+        {
+            if (Instance == this)
+            {
+                Instance = null;
+            }
+        }
     }
 }
